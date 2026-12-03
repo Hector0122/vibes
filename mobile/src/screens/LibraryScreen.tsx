@@ -14,6 +14,7 @@ import {
   View
 } from 'react-native'
 import type { CloudSong, SongRequest } from '../../../src/shared/api'
+import type { BookGroup } from '../books'
 import { Collage } from '../components/Collage'
 import { colors, fmtTime } from '../theme'
 import type { DownloadProgress } from '../useOffline'
@@ -69,7 +70,7 @@ interface Props {
   artist?: string | null
   onSelectArtist?: (name: string | null) => void
   /** Audiobooks (Libros); the open one; null = none. */
-  books?: ArtistGroup[]
+  books?: BookGroup[]
   book?: string | null
   onSelectBook?: (name: string) => void
   /** Picks an image on the phone as the open book's cover. */
@@ -401,10 +402,21 @@ export function LibraryScreen(p: Props): React.JSX.Element {
               <Text numberOfLines={1} style={styles.songTitle}>
                 {b.name}
               </Text>
-              <Text style={styles.artist}>
+              <Text testID={`book-status-${b.name}`} style={styles.artist}>
                 {b.count === 1 ? '1 capítulo' : `${b.count} capítulos`}
+                {b.downloaded === b.count
+                  ? ' · en el teléfono'
+                  : b.downloaded
+                    ? ` · ${b.downloaded} en el teléfono`
+                    : ' · en la nube'}
               </Text>
             </View>
+            {/* Same mark as a downloaded song: what plays right away, with no internet. */}
+            <Ionicons
+              name={b.downloaded === b.count ? 'checkmark-circle' : b.downloaded ? 'checkmark-circle-outline' : 'cloud-outline'}
+              size={22}
+              color={b.downloaded ? colors.pink : colors.faint}
+            />
             <Ionicons name="chevron-forward" size={18} color={colors.faint} />
           </Pressable>
         )}

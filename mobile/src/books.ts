@@ -9,17 +9,20 @@ export interface BookGroup {
   name: string
   count: number
   cover: string | null
+  /** Chapters on the phone (playable with no internet). */
+  downloaded: number
 }
 
 export const isBook = (s: CloudSong): boolean => !!s.book
 
 /** The books in `songs`, by name. */
-export function groupBooks(songs: CloudSong[]): BookGroup[] {
+export function groupBooks(songs: CloudSong[], isDownloaded: (s: CloudSong) => boolean = () => false): BookGroup[] {
   const by = new Map<string, BookGroup>()
   for (const s of songs) {
     if (!s.book) continue
-    const g = by.get(s.book) ?? { name: s.book, count: 0, cover: s.coverUrl }
+    const g = by.get(s.book) ?? { name: s.book, count: 0, cover: s.coverUrl, downloaded: 0 }
     g.count++
+    if (isDownloaded(s)) g.downloaded++
     by.set(s.book, g)
   }
   return [...by.values()].sort((a, b) => a.name.localeCompare(b.name))

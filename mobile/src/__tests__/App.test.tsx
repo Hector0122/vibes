@@ -549,6 +549,21 @@ describe('with the cloud set up', () => {
     expect(UPLOADED[2]).toMatchObject({ chapter: 3, coverUrl: 'https://worker.test/v1/covers/c1.png' })
     await fireEvent.press(await screen.findByLabelText('Audiolibro: Dune'))
 
+    // In the list of books: whether it's on the phone (plays right away) or only in the cloud.
+    await fireEvent.press(screen.getByLabelText('Volver'))
+    expect(screen.getByTestId('book-status-Dune')).toHaveTextContent('3 capítulos · en la nube')
+    fs.mockDownloads.size = () => 7 // each chapter file is 7 bytes ('primero', 'segundo', 'tercero')
+    await fireEvent.press(screen.getByLabelText('Audiolibro: Dune'))
+    await fireEvent.press(screen.getByLabelText(`Descargar: ${UPLOADED[0].title}`))
+    expect(await screen.findByLabelText(`Quitar del teléfono: ${UPLOADED[0].title}`)).toBeTruthy()
+    await fireEvent.press(screen.getByLabelText('Volver'))
+    await waitFor(() => expect(screen.getByTestId('book-status-Dune')).toHaveTextContent('3 capítulos · 1 en el teléfono'))
+    await fireEvent.press(screen.getByLabelText('Audiolibro: Dune'))
+    await fireEvent.press(screen.getByText('Descargar 2 que faltan'))
+    await fireEvent.press(screen.getByLabelText('Volver'))
+    await waitFor(() => expect(screen.getByTestId('book-status-Dune')).toHaveTextContent('3 capítulos · en el teléfono'))
+    await fireEvent.press(screen.getByLabelText('Audiolibro: Dune'))
+
     // The music doesn't show the chapters.
     await fireEvent.press(screen.getByLabelText('Música'))
     expect(screen.getByTestId('count')).toHaveTextContent('3 canciones en tu nube')
