@@ -231,6 +231,8 @@ export default function App(): React.JSX.Element {
   const selected = playlists.find((p) => p.id === playlistId) ?? null
   // Audiobook chapters live in Libros only, never with the music.
   const music = useMemo(() => songs.filter((s) => !isBook(s)), [songs])
+  // Songs only: downloaded book chapters show on their book, not in Música's count.
+  const musicDownloaded = useMemo(() => music.filter(downloads.isDownloaded).length, [music, downloads.isDownloaded])
   const shown = useMemo(() => {
     const base = selected
       ? selected.songIds.map((id) => byId.get(id)).filter((s): s is CloudSong => !!s)
@@ -247,7 +249,10 @@ export default function App(): React.JSX.Element {
     [offline, songs, localUri]
   )
   const artists = useMemo(() => groupArtists(available.filter((s) => !isBook(s))), [available])
-  const books = useMemo(() => groupBooks(available), [available])
+  const books = useMemo(
+    () => groupBooks(available, downloads.isDownloaded),
+    [available, downloads.isDownloaded]
+  )
   const playlistCards = useMemo(
     () =>
       playlists.map((p) => {
@@ -622,7 +627,7 @@ export default function App(): React.JSX.Element {
           cloud={offline ? null : cloud}
           playlists={playlistCards}
           artists={artists}
-          downloadedCount={downloads.count}
+          downloadedCount={musicDownloaded}
           error={error ?? downloads.error}
           loading={loading}
           onRefresh={refresh}
@@ -690,7 +695,7 @@ export default function App(): React.JSX.Element {
             setArtist(null)
             setBook(null)
           }}
-          downloadedCount={downloads.count}
+          downloadedCount={musicDownloaded}
           onlyDownloaded={onlyDownloaded}
           onToggleOnlyDownloaded={() => setOnlyDownloaded((v) => !v)}
           downloadState={downloadState}
