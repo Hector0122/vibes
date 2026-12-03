@@ -38,5 +38,5 @@ export async function runWidgetAction(action: WidgetAction): Promise<void> {
     if (engine.getQueue().length === 0) return
     engine.setShuffle(true)
   }
-  engine.toggle()
+  return engine.toggle()
 }

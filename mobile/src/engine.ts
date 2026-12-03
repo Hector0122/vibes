@@ -156,19 +156,46 @@ export class Engine {
   }
 
   /** Chapters play in order (no shuffle) and the book stops at its end. */
-  private pick(cur: CloudSong | null): ReturnType<typeof pickNext> {
+  private pick(cur: CloudSong | null, bag = this.bag, skip?: Set<string>): ReturnType<typeof pickNext> {
     const book = !!cur?.book
     const list = this.list()
     const langs = new Map(list.map((s) => [s.id, s.lang]))
     const n = pickNext(
-      list.map((s) => s.id),
+      list.map((s) => s.id).filter((id) => id === cur?.id || !skip?.has(id)),
       cur?.id ?? null,
       this.state.shuffle && !book,
-      this.bag,
+      bag,
       undefined,
       (id) => langs.get(id)
     )
     return book && n.wrapped ? { ...n, id: null } : n
+  }
+
+  /**
+   * The next song that can actually play: one that isn't downloaded can't while
+   * offline (with the screen off Android often cuts the network), so it tries the
+   * following ones instead of stopping the music.
+   */
+  private async nextPlayable(
+    cur: CloudSong | null
+  ): Promise<{ song: CloudSong; src: { uri: string; streamed: boolean }; bag: string[] } | null> {
+    const skip = new Set<string>()
+    let from = cur
+    let bag = this.bag
+    for (let i = 0; i < this.list().length; i++) {
+      const n = this.pick(from, bag, skip)
+      const song = this.find(n.id)
+      // Back at the one playing after skipping the rest: nothing else can play.
+      if (!song || skip.has(song.id) || (i > 0 && song.id === cur?.id)) return null
+      try {
+        return { song, src: await this.source(song), bag: n.bag }
+      } catch {
+        skip.add(song.id)
+        bag = n.bag
+        if (!this.state.shuffle || song.book) from = song // in order: go on from the one that failed
+      }
+    }
+    return null
   }
 
   private item(song: CloudSong, streamed: boolean): Item {
@@ -221,18 +248,12 @@ export class Engine {
     let pos = this.currentPos()
     // Nothing queued after: pick and add the next one.
     if (pos === this.items.length - 1) {
-      const n = this.pick(cur)
-      const song = this.find(n.id)
-      if (song) {
-        try {
-          const src = await this.source(song)
-          if (seq !== this.loadSeq || this.state.current?.id !== cur.id) return
-          this.bag = n.bag
-          pl.add({ uri: src.uri })
-          this.items.push(this.item(song, src.streamed))
-        } catch {
-          // Offline and not downloaded: no "next" for now.
-        }
+      const n = await this.nextPlayable(cur)
+      if (n) {
+        if (seq !== this.loadSeq || this.state.current?.id !== cur.id) return
+        this.bag = n.bag
+        pl.add({ uri: n.src.uri })
+        this.items.push(this.item(n.song, n.src.streamed))
       }
     }
     pos = this.currentPos()
@@ -330,7 +351,7 @@ export class Engine {
       // Heard to the end: next time it starts over (and shows as heard).
       if (isEpisode(cur)) void store.saveEpisodePosition(cur.id, s.duration, s.duration, this.now()).catch(() => {})
       if (this.state.sleep && 'endOfSong' in this.state.sleep) this.set({ sleep: null })
-      else this.next()
+      else void this.next()
     }
   }
 
@@ -343,7 +364,7 @@ export class Engine {
     this.items = []
     this.needsLoad = true // ▶ loads it again if we stop here
     this.resumeAt = 0
-    if (++this.failures < this.list().length) this.next()
+    if (++this.failures < this.list().length) void this.next()
     else this.set({ error: 'No se pudo reproducir esta canción', playing: false })
   }
 
@@ -374,12 +395,10 @@ export class Engine {
     await this.load(song, from)
   }
 
-  toggle = (): void => {
+  toggle = (): Promise<void> | void => {
     const cur = this.state.current
-    if (!cur) {
-      this.next() // nothing chosen yet: start the list (random if shuffle is on)
-      return
-    }
+    // Nothing chosen yet: start the list (random if shuffle is on).
+    if (!cur) return this.next()
     if (this.state.playing) {
       this.pause()
       return
@@ -405,7 +424,8 @@ export class Engine {
     this.save(true)
   }
 
-  next = (): void => {
+  /** Resolves once the next song is loaded (the widget's task waits for it). */
+  next = (): Promise<void> | void => {
     const pl = this.pl
     const pos = this.currentPos()
     if (pl && !this.needsLoad && pos >= 0 && pos < this.items.length - 1) {
@@ -413,19 +433,28 @@ export class Engine {
       pl.play()
       return
     }
+    return this.advance()
+  }
+
+  private async advance(): Promise<void> {
+    const pl = this.pl
     const cur = this.state.current
-    const n = this.pick(cur)
+    const seq = this.loadSeq
+    const n = await this.nextPlayable(cur)
+    if (seq !== this.loadSeq) return // something else started meanwhile
+    if (!n) {
+      if (cur) this.set({ error: 'Sin conexión: la siguiente canción no está descargada' })
+      return
+    }
     this.bag = n.bag
-    const song = this.find(n.id)
-    if (!song) return
-    if (cur && song.id === cur.id && !this.needsLoad) {
+    if (cur && n.song.id === cur.id && !this.needsLoad) {
       // A one-song list: start it over.
       void pl?.seekTo(0)
       pl?.play()
       return
     }
     if (cur) this.history = remember(this.history, cur.id)
-    void this.load(song)
+    await this.load(n.song)
   }
 
   prev = (): void => {

@@ -157,6 +157,7 @@ it('started from the widget, it keeps going after the app opens with an empty li
 
 it('the next song could not be queued (no link at the time): it is picked when the song ends', async () => {
   fs.mockDisk.delete(`file:///docs/vibes/songs/${B.id}.m4a`) // not downloaded, and no cloud yet
+  e.setQueue([A, B]) // nothing else to try
   await e.play(A.id)
   await flush()
   expect(audio.mockPlaylist.uris).toHaveLength(1) // nothing after A
@@ -165,6 +166,35 @@ it('the next song could not be queued (no link at the time): it is picked when t
   await flush()
   expect(e.state.current?.id).toBe(B.id)
   expect(audio.mockPlaylist.played.at(-1)).toContain(B.id)
+})
+
+it('offline, the next song is not downloaded: it skips to one that is instead of stopping', async () => {
+  fs.mockDisk.delete(`file:///docs/vibes/songs/${B.id}.m4a`) // not downloaded, and no internet
+  await e.play(A.id)
+  await flush()
+  expect(audio.mockPlaylist.uris).toEqual([expect.stringContaining(A.id), expect.stringContaining(C.id)])
+  audio.mockPlaylistFinish()
+  await flush()
+  expect(e.state.current?.id).toBe(C.id)
+  expect(audio.mockPlaylist.played.at(-1)).toContain(C.id)
+})
+
+it('offline in shuffle: only downloaded songs play, song after song', async () => {
+  const many = 'defghijk'.split('').map((c) => song(c.repeat(11), c))
+  const down = many.filter((_, i) => i % 2 === 0) // half are downloaded
+  for (const s of down) fs.mockDisk.set(`file:///docs/vibes/songs/${s.id}.m4a`, 'x')
+  e.setQueue(many)
+  e.setShuffle(true)
+  await e.play(down[0].id)
+  await flush()
+  for (let i = 0; i < 6; i++) {
+    audio.mockPlaylistFinish()
+    await flush()
+  }
+  const played = audio.mockPlaylist.played.map((u: string) => u.match(/songs\/(\w+)\./)![1])
+  expect(played).toHaveLength(7)
+  expect(played.every((id: string) => down.some((s) => s.id === id))).toBe(true)
+  expect(e.state.error).toBeNull()
 })
 
 it('a song that fails to load is skipped with a fresh player (Android stays stuck after an error)', async () => {
