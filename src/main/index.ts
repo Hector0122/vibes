@@ -276,6 +276,11 @@ async function main(): Promise<void> {
     // The language of new songs (shuffle doesn't mix them), up to the phone too.
     const langs = await detectLanguages(ctx, lyricsText, client)
     if (langs) console.log(`Idioma actualizado en la nube: ${langs} canciones`)
+    // The "Inglés" / "Español" playlists follow the languages, here and on the phone.
+    if (await playlists.syncByLang(library.list())) {
+      playlistSync.schedule()
+      send('playlists-changed', null)
+    }
   })
   const checkRequestsQuietly = (): void => void checkRequests().catch(() => {}) // offline: next time
   setInterval(checkRequestsQuietly, REQUESTS_EVERY_MS)

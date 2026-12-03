@@ -314,9 +314,10 @@ async function run(): Promise<void> {
     await waitFor(app, `${status} === 'Agregada a “Para manejar”'`, 'added with menu')
     await app.eval(dragStart('[data-testid=song-row]', feel))
     await sleep(100)
-    await app.eval(dropOn('[data-testid=playlist-link]', 0))
-    await waitFor(app, `document.querySelector('[data-testid=playlist-link]').textContent.endsWith('2')`, 'added by drag & drop')
-    await app.eval(`document.querySelector('[data-testid=playlist-link]').click()`)
+    const pm = await app.eval<number>(`[...document.querySelectorAll('[data-testid=playlist-link]')].findIndex((b) => b.textContent.includes('Para manejar'))`)
+    await app.eval(dropOn('[data-testid=playlist-link]', pm))
+    await waitFor(app, `document.querySelectorAll('[data-testid=playlist-link]')[${pm}].textContent.endsWith('2')`, 'added by drag & drop')
+    await app.eval(`document.querySelectorAll('[data-testid=playlist-link]')[${pm}].click()`)
     await waitFor(app, `(${playlistTitles}).join() === 'Stylo,Feel Good Inc.'`, 'playlist songs in order')
     await app.eval(dragStart('[data-testid=song-row]:not(.hidden *)', 0))
     await sleep(100)
@@ -326,6 +327,9 @@ async function run(): Promise<void> {
     await app.eval(`[...document.querySelectorAll('[data-testid=song-row]')].filter((r) => r.offsetParent)[1].querySelector('[aria-label="Quitar de la playlist"]').click()`)
     await waitFor(app, `(${playlistTitles}).join() === 'Feel Good Inc.'`, 'removed from playlist')
     console.log('✓ playlists: create, + menu, drag & drop, reorder, remove')
+    // The automatic ones by language (filled from each song's language; unit-tested in playlists.test.ts).
+    await waitFor(app, `['Inglés', 'Español'].every((n) => [...document.querySelectorAll('[data-testid=playlist-link]')].some((b) => b.textContent.startsWith(n)))`, 'language playlists')
+    console.log('✓ automatic playlists: Inglés, Español')
     await app.eval(click('Biblioteca'))
 
     // 6g. Shuffle: songs play slowly so nothing advances on its own while we click.
@@ -393,7 +397,7 @@ async function run(): Promise<void> {
     console.log('✓ restart keeps library:', list.length, 'songs')
     assert.equal(await app.eval<string>(`document.querySelector('[aria-label=Aleatorio]').getAttribute('aria-pressed')`), 'true')
     console.log('✓ restart remembers shuffle')
-    await waitFor(app, `(() => { const l = document.querySelector('[data-testid=playlist-link]'); return !!l && l.textContent.includes('Para manejar') && l.textContent.endsWith('1') })()`, 'playlist after restart')
+    await waitFor(app, `[...document.querySelectorAll('[data-testid=playlist-link]')].some((l) => l.textContent.includes('Para manejar') && l.textContent.endsWith('1'))`, 'playlist after restart')
     console.log('✓ restart keeps the playlist')
   } finally {
     await stop(app)

@@ -286,6 +286,15 @@ describe('detectLanguages', () => {
     await detectLanguages(ctx, lyrics, c.client)
     expect(lyrics.mock.calls.filter(([s]) => s.id === SEARCH_HIT_ID)).toHaveLength(1)
   })
+
+  it('songs not marked as saved (from eSound) get one too: shuffle plays them as well', async () => {
+    await ctx.library.merge([
+      { id: 'notsaved000', title: 'Afuera', artists: 'Caifanes', album: null, deezerId: null, deezerArtistId: null,
+        isrc: null, durationSec: 200, coverUrl: null, saved: false, playCount: 3 }
+    ])
+    await detectLanguages(ctx, async () => 'Estoy cansado de la vida, de que todo sea para nada', null)
+    expect(ctx.library.get('notsaved000')?.lang).toBe('es')
+  })
 })
 
 describe('deleting songs', () => {
