@@ -74,7 +74,7 @@ export async function downloadMissing(ctx: TaskContext): Promise<TaskProgress> {
 }
 
 /**
- * Each saved song's language: from its lyrics (once), else its title, else its
+ * Each song's language: from its lyrics (once), else its title, else its
  * artist's other songs. A change goes up to the cloud so the phone's shuffle
  * keeps it too. `lyrics` throws when it can't tell (offline): tried next time.
  */
@@ -83,7 +83,7 @@ export async function detectLanguages(
   lyrics: (s: LocalSong) => Promise<string | null>,
   client: CloudClient | null
 ): Promise<number> {
-  const songs = ctx.library.list().filter((s) => s.saved)
+  const songs = ctx.library.list() // saved or not: shuffle plays them all
   const own = new Map<string, Lang>()
   for (const s of songs) {
     let l = s.lang

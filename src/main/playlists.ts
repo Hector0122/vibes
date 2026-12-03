@@ -4,9 +4,14 @@
 import { randomBytes } from 'crypto'
 import { readFile, rename, writeFile } from 'fs/promises'
 import { applyPlaylistOp, type PlaylistOp } from '../shared/api'
+import type { Lang } from '../shared/lang'
 import type { Playlist } from '../shared/types'
 
 const MAX_NAME = 100
+const LANG_PLAYLISTS: [Lang, string][] = [
+  ['en', 'Inglés'],
+  ['es', 'Español']
+]
 
 function cleanName(name: unknown): string {
   const n = String(name ?? '').trim().replace(/\s+/g, ' ')
@@ -91,6 +96,26 @@ export class Playlists {
     p.songIds.splice(t, 0, song)
     p.updatedAt = now
     await this.save()
+  }
+
+  /**
+   * The automatic "Inglés" and "Español" playlists: every song of that language,
+   * in `songs`' order. Rewritten each time (edits to them don't last). True if
+   * anything changed.
+   */
+  async syncByLang(songs: { id: string; lang?: Lang | null }[], now = Date.now()): Promise<boolean> {
+    let changed = false
+    for (const [lang, name] of LANG_PLAYLISTS) {
+      const id = `lang-${lang}`
+      const songIds = songs.filter((s) => s.lang === lang).map((s) => s.id)
+      const p = this.items.find((x) => x.id === id)
+      if (!p) this.items.push({ id, name, songIds, createdAt: now, updatedAt: now })
+      else if (p.name === name && p.songIds.join() === songIds.join()) continue
+      else Object.assign(p, { name, songIds, updatedAt: now })
+      changed = true
+    }
+    if (changed) await this.save()
+    return changed
   }
 
   /** Edits made on the phone (already checked by the cloud), in order. */

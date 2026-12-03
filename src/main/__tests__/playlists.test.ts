@@ -67,4 +67,29 @@ describe('Playlists', () => {
     writeFileSync(path, '{not json')
     await expect(reopen()).rejects.toThrow()
   })
+
+  it('"Inglés" and "Español" fill themselves by language, follow changes, and survive a restart', async () => {
+    const pl = await reopen()
+    await pl.create('Mía')
+    const songs = [
+      { id: 'a', lang: 'es' as const },
+      { id: 'b', lang: 'en' as const },
+      { id: 'c', lang: null },
+      { id: 'd' },
+      { id: 'e', lang: 'es' as const }
+    ]
+    expect(await pl.syncByLang(songs, 1)).toBe(true)
+    const byId = (p: Playlists, id: string) => p.list().find((x) => x.id === id)
+    expect(byId(pl, 'lang-en')).toMatchObject({ name: 'Inglés', songIds: ['b'] })
+    expect(byId(pl, 'lang-es')).toMatchObject({ name: 'Español', songIds: ['a', 'e'] })
+    expect(await pl.syncByLang(songs, 2)).toBe(false) // nothing new: no write, no sync
+
+    // A song is detected, another deleted, and someone edited the playlist by hand.
+    await pl.add('lang-es', ['b'])
+    expect(await pl.syncByLang([{ id: 'c', lang: 'es' }, { id: 'b', lang: 'en' }, { id: 'e', lang: 'es' }], 3)).toBe(true)
+    const again = await reopen()
+    expect(byId(again, 'lang-es')).toMatchObject({ songIds: ['c', 'e'], updatedAt: 3 })
+    expect(byId(again, 'lang-en')).toMatchObject({ songIds: ['b'], updatedAt: 1 })
+    expect(again.list().map((p) => p.name)).toEqual(['Mía', 'Inglés', 'Español'])
+  })
 })
