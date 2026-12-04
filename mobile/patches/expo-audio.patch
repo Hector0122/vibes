@@ -1,3 +1,17 @@
+diff --git a/android/build.gradle b/android/build.gradle
+index cd195cb99ade25e2234f84ca5824fd6d01e7d936..e42e1128465b8bceb5e4eb2cee63c4706d6d8b55 100644
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -26,7 +26,8 @@ dependencies {
+   implementation 'androidx.appcompat:appcompat:1.7.1'
+   implementation 'androidx.core:core-ktx:1.15.0'
+ 
+-  def androidxMedia3Version = "1.9.1"
++  // Vibes: 1.11+ fixes the crash "Invalid PlayerInfo update" (mergePlayerInfo) on track changes.
++  def androidxMedia3Version = "1.11.1"
+   implementation "androidx.media3:media3-session:$androidxMedia3Version"
+   implementation "androidx.media3:media3-exoplayer:$androidxMedia3Version"
+   implementation "androidx.media3:media3-exoplayer-dash:$androidxMedia3Version"
 diff --git a/android/src/main/AndroidManifest.xml b/android/src/main/AndroidManifest.xml
 index 36a19f2d9c4a979a940ab681a1fb844ce45f7c75..52db4ef31acd30dfa55977f630f4b895f97d606c 100644
 --- a/android/src/main/AndroidManifest.xml
