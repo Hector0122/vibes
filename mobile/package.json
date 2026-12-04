@@ -43,5 +43,14 @@
     "modulePaths": [
       "<rootDir>/node_modules"
     ]
+  },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-audio"
+        ]
+      }
+    }
   }
 }
