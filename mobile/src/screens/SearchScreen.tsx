@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons'
+import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio'
 import { useEffect, useState } from 'react'
 import {
@@ -13,7 +13,7 @@ import {
 } from 'react-native'
 import type { RecommendationsResponse, SearchResponse, SongRequest } from '../../../src/shared/api'
 import type { Cloud } from '../cloud'
-import { colors, fmtTime } from '../theme'
+import { colors, fmtTime, fonts, iconSize } from '../theme'
 
 type Result = SearchResponse['results'][number]
 
@@ -124,12 +124,12 @@ export function SearchScreen({
       <View style={styles.header}>
         <View style={styles.top}>
           <Pressable onPress={onClose} accessibilityLabel="Volver" hitSlop={12}>
-            <Ionicons name="chevron-back" size={28} color={colors.text} />
+            <MaterialCommunityIcons name="chevron-left" size={iconSize.lg} color={colors.text} />
           </Pressable>
           <Text style={styles.title}>Agregar música</Text>
         </View>
         <View style={styles.search}>
-          <Ionicons name="search" size={18} color={colors.faint} />
+          <MaterialCommunityIcons name="magnify" size={iconSize.sm} color={colors.faint} />
           <TextInput
             testID="yt-search"
             style={styles.input}
@@ -188,7 +188,7 @@ export function SearchScreen({
               <Image source={{ uri: r.coverUrl }} style={styles.cover} />
             ) : (
               <View style={[styles.cover, styles.coverEmpty]}>
-                <Ionicons name="musical-note" size={18} color={colors.faint} />
+                <MaterialCommunityIcons name="music-note" size={iconSize.sm} color={colors.faint} />
               </View>
             )}
             {r.previewUrl !== null &&
@@ -201,9 +201,9 @@ export function SearchScreen({
                   hitSlop={8}
                   style={styles.play}
                 >
-                  <Ionicons
+                  <MaterialCommunityIcons
                     name={previewing === r.id ? 'stop-circle' : 'play-circle'}
-                    size={30}
+                    size={iconSize.lg}
                     color={previewing === r.id ? colors.pink : colors.text}
                   />
                 </Pressable>
@@ -211,7 +211,7 @@ export function SearchScreen({
             <View style={styles.text}>
               <Text
                 numberOfLines={1}
-                style={[styles.songTitle, previewing === r.id && { color: colors.pinkSoft }]}
+                style={[styles.songTitle, previewing === r.id && { color: colors.pink }]}
               >
                 {r.title}
               </Text>
@@ -233,7 +233,7 @@ export function SearchScreen({
                 onPress={() => void add(r)}
                 hitSlop={6}
               >
-                <Ionicons name="add" size={18} color="#fff" />
+                <MaterialCommunityIcons name="plus" size={iconSize.sm} color={colors.onPink} />
                 <Text style={styles.addText}>Agregar</Text>
               </Pressable>
             )}
@@ -250,10 +250,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 56,
     paddingBottom: 12,
-    backgroundColor: 'rgba(236,72,153,0.14)'
+    backgroundColor: colors.pinkSoft
   },
   top: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { color: colors.text, fontSize: 26, fontWeight: '800' },
+  title: { color: colors.text, fontSize: 26, fontFamily: fonts.display },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 8
   },
-  cover: { width: 48, height: 48, borderRadius: 8, backgroundColor: '#27272a' },
+  cover: { width: 48, height: 48, borderRadius: 8, backgroundColor: colors.skeleton },
   play: { width: 30, alignItems: 'center' },
   coverEmpty: { alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, minWidth: 0 },
@@ -294,5 +294,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6
   },
-  addText: { color: '#fff', fontSize: 13, fontWeight: '600' }
+  addText: { color: colors.onPink, fontSize: 13, fontWeight: '600' }
 })

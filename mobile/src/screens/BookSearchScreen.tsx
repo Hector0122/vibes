@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons'
+import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useState } from 'react'
 import {
   ActivityIndicator,
@@ -12,7 +12,7 @@ import {
   View
 } from 'react-native'
 import { bookSize, loadBook, searchBooks, type LvBook, type LvHit } from '../librivox'
-import { colors } from '../theme'
+import { colors, fonts, iconSize } from '../theme'
 
 interface Props {
   onClose: () => void
@@ -68,12 +68,12 @@ export function BookSearchScreen({ onClose, onPick }: Props): React.JSX.Element 
       <View style={styles.header}>
         <View style={styles.top}>
           <Pressable onPress={onClose} accessibilityLabel="Volver" hitSlop={12}>
-            <Ionicons name="chevron-back" size={28} color={colors.text} />
+            <MaterialCommunityIcons name="chevron-left" size={iconSize.lg} color={colors.text} />
           </Pressable>
           <Text style={styles.title}>LibriVox</Text>
         </View>
         <View style={styles.search}>
-          <Ionicons name="search" size={18} color={colors.faint} />
+          <MaterialCommunityIcons name="magnify" size={iconSize.sm} color={colors.faint} />
           <TextInput
             testID="book-search"
             style={styles.input}
@@ -127,7 +127,7 @@ export function BookSearchScreen({ onClose, onPick }: Props): React.JSX.Element 
             {opening === r.id ? (
               <ActivityIndicator size="small" color={colors.pink} />
             ) : (
-              <Ionicons name="add-circle" size={28} color={colors.pink} />
+              <MaterialCommunityIcons name="plus-circle" size={iconSize.lg} color={colors.pink} />
             )}
           </Pressable>
         )}
@@ -142,10 +142,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 56,
     paddingBottom: 12,
-    backgroundColor: 'rgba(236,72,153,0.14)'
+    backgroundColor: colors.pinkSoft
   },
   top: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { color: colors.text, fontSize: 26, fontWeight: '800' },
+  title: { color: colors.text, fontSize: 26, fontFamily: fonts.display },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 8
   },
-  cover: { width: 48, height: 48, borderRadius: 8, backgroundColor: '#27272a' },
+  cover: { width: 48, height: 48, borderRadius: 8, backgroundColor: colors.skeleton },
   text: { flex: 1, minWidth: 0 },
   bookTitle: { color: colors.text, fontSize: 15, fontWeight: '500' },
   author: { color: colors.muted, fontSize: 13, marginTop: 2 }

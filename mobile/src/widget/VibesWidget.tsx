@@ -1,6 +1,7 @@
 // The home screen widget: what's playing and ⏮ ▶/⏸ ⏭. Drawn by Android from
 // this description (react-native-android-widget), so only its own primitives.
 import { FlexWidget, TextWidget } from 'react-native-android-widget'
+import { hues, neutrals } from '../tokens'
 
 export const WIDGET_NAME = 'Vibes'
 
@@ -25,12 +26,12 @@ const Button = ({
       width: big ? 52 : 40,
       height: big ? 52 : 40,
       borderRadius: big ? 26 : 20,
-      backgroundColor: big ? '#ec4899' : '#00000000',
+      backgroundColor: big ? hues.pink : '#00000000',
       justifyContent: 'center',
       alignItems: 'center'
     }}
   >
-    <TextWidget text={label} style={{ fontSize: big ? 22 : 20, color: '#ffffff' }} />
+    <TextWidget text={label} style={{ fontSize: big ? 22 : 20, color: neutrals[0] }} />
   </FlexWidget>
 )
 
@@ -44,7 +45,7 @@ export function VibesWidget({ title, artists, playing }: WidgetView): React.JSX.
         alignItems: 'center',
         paddingHorizontal: 16,
         borderRadius: 24,
-        backgroundGradient: { from: '#2a1846', to: '#0a0a0a', orientation: 'LEFT_RIGHT' }
+        backgroundGradient: { from: '#2a1846', to: neutrals[950], orientation: 'LEFT_RIGHT' }
       }}
     >
       <FlexWidget
@@ -55,13 +56,13 @@ export function VibesWidget({ title, artists, playing }: WidgetView): React.JSX.
           text={title ?? 'Vibes'}
           maxLines={1}
           truncate="END"
-          style={{ fontSize: 15, fontWeight: '700', color: '#f4f4f5' }}
+          style={{ fontSize: 15, fontWeight: '700', color: neutrals[50] }}
         />
         <TextWidget
           text={artists ?? 'Toca ▶ para escuchar lo descargado'}
           maxLines={1}
           truncate="END"
-          style={{ fontSize: 12, color: '#a1a1aa', marginTop: 2 }}
+          style={{ fontSize: 12, color: neutrals[400], marginTop: 2 }}
         />
       </FlexWidget>
       <Button label="⏮" action="PREV" />
