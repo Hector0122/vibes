@@ -217,7 +217,7 @@ export function Player({
   return (
     <footer
       className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-6 border-t border-white/5 px-4 py-3 transition-colors duration-1000"
-      style={{ backgroundColor: 'color-mix(in srgb, rgb(var(--accent)) 8%, #0c0b10)' }}
+      style={{ backgroundColor: 'color-mix(in srgb, rgb(var(--tint)) 8%, var(--surface))' }}
     >
       <audio
         ref={audio}
@@ -331,7 +331,7 @@ export function Player({
           <span className="w-[34px]" />
         </div>
         <div className="flex w-full max-w-xl items-center gap-2">
-          <span className="w-10 text-right text-[11px] text-neutral-400 tabular-nums">{fmt(time)}</span>
+          <span className="w-10 text-right text-[11px] text-neutral-400 font-mono tabular-nums">{fmt(time)}</span>
           <input
             type="range"
             aria-label="Posición"
@@ -345,7 +345,7 @@ export function Player({
               if (audio.current) audio.current.currentTime = Number(e.target.value)
             }}
           />
-          <span className="w-10 text-[11px] text-neutral-400 tabular-nums">{fmt(duration)}</span>
+          <span className="w-10 text-[11px] text-neutral-400 font-mono tabular-nums">{fmt(duration)}</span>
         </div>
       </div>
 

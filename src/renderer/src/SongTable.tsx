@@ -46,7 +46,7 @@ export function SongTable(p: Props): React.JSX.Element {
 
   return (
     <div className="px-6 pb-8">
-      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-white/5 bg-[#0f0d14]/90 px-2 py-2 text-xs font-medium tracking-wider text-neutral-500 uppercase backdrop-blur">
+      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-white/5 bg-neutral-900/90 px-2 py-2 font-mono text-xs tracking-wider text-neutral-500 uppercase backdrop-blur">
         <span className="grid flex-1 grid-cols-[2.5rem_minmax(0,1.6fr)_minmax(0,1fr)_3.5rem] gap-4">
           <span className="text-center">#</span>
           <span>Título</span>
@@ -136,7 +136,7 @@ export function SongTable(p: Props): React.JSX.Element {
                 <span className="overflow-hidden text-sm text-ellipsis whitespace-nowrap text-neutral-400">
                   {s.album ?? ''}
                 </span>
-                <span className="text-right text-sm text-neutral-400 tabular-nums">{duration(s.durationSec)}</span>
+                <span className="text-right text-sm text-neutral-400 font-mono tabular-nums">{duration(s.durationSec)}</span>
               </button>
               <span className="flex w-8 justify-center">
                 <SongStatus song={s} />
@@ -249,7 +249,7 @@ function AddMenu({
       aria-label="Agregar a playlist"
       className="absolute top-full right-0 z-30 mt-1 w-56 overflow-hidden rounded-xl bg-neutral-900 py-1 shadow-2xl shadow-black/60 ring-1 ring-white/10"
     >
-      <p className="px-3 py-1.5 text-[11px] font-semibold tracking-widest text-neutral-500 uppercase">
+      <p className="px-3 py-1.5 font-mono text-[11px] tracking-widest text-neutral-500 uppercase">
         Agregar a playlist
       </p>
       {playlists.length === 0 ? (

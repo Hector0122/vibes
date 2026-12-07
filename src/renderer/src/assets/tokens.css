@@ -1,0 +1,199 @@
+/* GENERADO por scripts/build-tokens-css.mjs desde tokens.ts — no editar a mano. */
+/* Uso: <html data-app="varo"> (+ data-theme="light|dark" opcional; sin él sigue al sistema). */
+
+:root {
+  --neutral-0: #FFFFFF;
+  --neutral-50: #F7F8F9;
+  --neutral-100: #EEF0F2;
+  --neutral-200: #DEE2E6;
+  --neutral-300: #C3C9D0;
+  --neutral-400: #9AA3AD;
+  --neutral-500: #717A85;
+  --neutral-600: #4E555F;
+  --neutral-700: #343941;
+  --neutral-800: #22262B;
+  --neutral-850: #181B1F;
+  --neutral-900: #101214;
+  --neutral-950: #0A0B0D;
+  --hue-green: #2FBF71;
+  --hue-azure: #4C8DFF;
+  --hue-slateBlue: #4A7DB8;
+  --hue-blue: #3B82F6;
+  --hue-teal: #2BD4CE;
+  --hue-purple: #7B6BF5;
+  --hue-amber: #F5A623;
+  --hue-red: #E5484D;
+  --hue-orange: #F97316;
+  --hue-pokeRed: #EE1C25;
+  --hue-coral: #D85A30;
+  --hue-pink: #EC4899;
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 20px;
+  --space-xl: 24px;
+  --space-xxl: 32px;
+  --space-xxxl: 40px;
+  --space-huge: 64px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+  --icon-sm: 18px;
+  --icon-md: 22px;
+  --icon-lg: 28px;
+  --icon-xl: 48px;
+  --dur-instant: 100ms;
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 350ms;
+  --dur-deliberate: 500ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0, 1);
+  --ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --shadow-none: none;
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.12);
+  --shadow-md: 0 6px 10px rgba(0, 0, 0, 0.16);
+  --shadow-lg: 0 12px 20px rgba(0, 0, 0, 0.22);
+  --font-display: 'Archivo Black', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --type-display: 400 34px/40px var(--font-display);
+  --type-h1: 700 26px/32px var(--font-body);
+  --type-h2: 600 20px/26px var(--font-body);
+  --type-body: 400 16px/23px var(--font-body);
+  --type-bodySm: 400 14px/20px var(--font-body);
+  --type-label: 400 12px/16px var(--font-mono);
+  --type-caption: 400 11px/14px var(--font-mono);
+}
+
+/* ---- Colores: mismas claves que AppThemeColors (tokens.ts) ---- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #FFFFFF;
+  --surface: #F7F8F9;
+  --surfaceAlt: #EEF0F2;
+  --border: #DEE2E6;
+  --borderLight: #EEF0F2;
+  --text: #101214;
+  --textSecondary: #4E555F;
+  --textTertiary: #717A85;
+  --textMuted: #9AA3AD;
+  --success: #2FBF71;
+  --danger: #E5484D;
+  --warning: #F5A623;
+  --info: #4C8DFF;
+  --overlay: rgba(10,11,13,0.4);
+  --inputBg: #FFFFFF;
+  --cardBg: #F7F8F9;
+  --skeleton: #DEE2E6;
+  --soft-alpha: 12%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #0A0B0D;
+    --surface: #101214;
+    --surfaceAlt: #181B1F;
+    --border: #343941;
+    --borderLight: #22262B;
+    --text: #F7F8F9;
+    --textSecondary: #9AA3AD;
+    --textTertiary: #717A85;
+    --textMuted: #4E555F;
+    --success: #3ED88B;
+    --danger: #FF6369;
+    --warning: #FFC24B;
+    --info: #6EA2FF;
+    --overlay: rgba(0,0,0,0.7);
+    --inputBg: #181B1F;
+    --cardBg: #101214;
+    --skeleton: #22262B;
+    --soft-alpha: 22%;
+  }
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0A0B0D;
+  --surface: #101214;
+  --surfaceAlt: #181B1F;
+  --border: #343941;
+  --borderLight: #22262B;
+  --text: #F7F8F9;
+  --textSecondary: #9AA3AD;
+  --textTertiary: #717A85;
+  --textMuted: #4E555F;
+  --success: #3ED88B;
+  --danger: #FF6369;
+  --warning: #FFC24B;
+  --info: #6EA2FF;
+  --overlay: rgba(0,0,0,0.7);
+  --inputBg: #181B1F;
+  --cardBg: #101214;
+  --skeleton: #22262B;
+  --soft-alpha: 22%;
+}
+
+/* Fondos soft: se recalculan en cada frontera de marca o de modo. */
+:root,
+[data-app],
+[data-theme] {
+  --primarySoft: color-mix(in srgb, var(--primary) var(--soft-alpha), transparent);
+  --accentSoft: color-mix(in srgb, var(--accent) var(--soft-alpha), transparent);
+}
+
+/* ---- Marcas ---- */
+[data-app="varo"] {
+  --primary: #2FBF71;
+  --accent: #4C8DFF;
+  --onPrimary: #FFFFFF;
+}
+[data-app="gamevault"] {
+  --primary: #E5484D;
+  --accent: #F5A623;
+  --onPrimary: #FFFFFF;
+}
+[data-app="vaulta"] {
+  --primary: #2BD4CE;
+  --accent: #7B6BF5;
+  --onPrimary: #0A0B0D;
+}
+[data-app="vellum"] {
+  --primary: #F5A623;
+  --accent: #4A7DB8;
+  --onPrimary: #0A0B0D;
+}
+[data-app="veya"] {
+  --primary: #7B6BF5;
+  --accent: #2BD4CE;
+  --onPrimary: #FFFFFF;
+}
+[data-app="velody"] {
+  --primary: #3B82F6;
+  --accent: #7B6BF5;
+  --onPrimary: #FFFFFF;
+}
+[data-app="pokev"] {
+  --primary: #EE1C25;
+  --accent: #F97316;
+  --onPrimary: #FFFFFF;
+}
+[data-app="vital"] {
+  --primary: #2BD4CE;
+  --accent: #F5A623;
+  --onPrimary: #0A0B0D;
+}
+[data-app="vineta"] {
+  --primary: #D85A30;
+  --accent: #F5A623;
+  --onPrimary: #FFFFFF;
+}
+[data-app="vibes"] {
+  --primary: #EC4899;
+  --accent: #7B6BF5;
+  --onPrimary: #FFFFFF;
+}
