@@ -1,10 +1,10 @@
-import { Ionicons } from '@expo/vector-icons'
+import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useEffect, useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import type { RecommendationsResponse } from '../../../src/shared/api'
 import type { Cloud } from '../cloud'
 import { Collage } from '../components/Collage'
-import { colors } from '../theme'
+import { colors, fonts, iconSize } from '../theme'
 import type { ArtistGroup, PlaylistChip } from './LibraryScreen'
 
 interface Props {
@@ -66,7 +66,7 @@ export function HomeScreen(p: Props): React.JSX.Element {
           hitSlop={8}
           style={styles.round}
         >
-          <Ionicons name="cloud-outline" size={22} color={colors.muted} />
+          <MaterialCommunityIcons name="cloud-outline" size={iconSize.md} color={colors.muted} />
         </Pressable>
       </View>
 
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   pad: { paddingHorizontal: 20 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   hello: { color: colors.muted, fontSize: 13, fontWeight: '500' },
-  title: { color: colors.text, fontSize: 30, fontWeight: '800', marginTop: 2 },
+  title: { color: colors.text, fontSize: 30, fontFamily: fonts.display, marginTop: 2 },
   round: {
     width: 44,
     height: 44,

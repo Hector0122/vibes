@@ -1,17 +1,33 @@
-// Same palette as the desktop app.
+import { brands, createAppTheme, fontFamily, iconSize } from './tokens'
+
+// Colores de arcd_kit, marca vibes (rosa primary, morado accent). La app solo tiene modo oscuro.
+const kit = createAppTheme(brands.vibes).dark
+
 export const colors = {
-  bg: '#09090b',
-  surface: 'rgba(255,255,255,0.05)',
-  surfaceHi: 'rgba(255,255,255,0.10)',
-  border: 'rgba(255,255,255,0.08)',
-  text: '#f4f4f5',
-  muted: '#a1a1aa',
-  faint: '#71717a',
-  violet: '#8b5cf6',
-  pink: '#ec4899',
-  pinkSoft: '#f472b6',
-  red: '#f87171'
+  bg: kit.background,
+  surface: kit.surfaceAlt,
+  surfaceHi: kit.borderLight,
+  border: kit.borderLight,
+  text: kit.text,
+  muted: kit.textSecondary,
+  faint: kit.textTertiary,
+  violet: kit.accent,
+  violetSoft: kit.accentSoft,
+  pink: kit.primary,
+  pinkSoft: kit.primarySoft,
+  onPink: kit.onPrimary,
+  red: kit.danger,
+  green: kit.success,
+  sheet: kit.surfaceAlt,
+  overlay: kit.overlay,
+  skeleton: kit.skeleton,
+  track: kit.border
 }
+
+export { iconSize }
+
+/** Archivo Black para títulos, IBM Plex Mono para tiempos y etiquetas (sin fontWeight: en Android lo rompe). */
+export const fonts = { display: fontFamily.display, mono: fontFamily.mono }
 
 export const fmtTime = (sec: number | null | undefined): string =>
   sec == null || !Number.isFinite(sec) ? '' : `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`

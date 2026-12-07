@@ -47,8 +47,8 @@ export function NameDialog(props: {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: 28 },
-  box: { backgroundColor: '#1c1a24', borderRadius: 16, padding: 20 },
+  backdrop: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'center', padding: 28 },
+  box: { backgroundColor: colors.sheet, borderRadius: 16, padding: 20 },
   title: { color: colors.text, fontSize: 18, fontWeight: '700' },
   input: {
     marginTop: 14,
@@ -60,5 +60,5 @@ const styles = StyleSheet.create({
   },
   buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: 24, marginTop: 20 },
   cancel: { color: colors.muted, fontSize: 15, fontWeight: '600' },
-  save: { color: colors.pinkSoft, fontSize: 15, fontWeight: '700' }
+  save: { color: colors.pink, fontSize: 15, fontWeight: '700' }
 })

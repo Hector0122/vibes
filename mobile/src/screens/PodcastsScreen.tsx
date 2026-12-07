@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons'
+import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useCallback, useEffect, useState } from 'react'
 import {
   ActivityIndicator,
@@ -32,7 +32,7 @@ import {
   startAt,
   type EpisodeSong
 } from '../podcasts'
-import { colors } from '../theme'
+import { colors, fonts, iconSize } from '../theme'
 
 interface Props {
   /** null without internet: only the downloaded episodes. */
@@ -144,12 +144,12 @@ export function PodcastsScreen({ cloud, currentId, playing, onPlay }: Props): Re
               accessibilityLabel="Volver"
               hitSlop={12}
             >
-              <Ionicons name="chevron-back" size={28} color={colors.text} />
+              <MaterialCommunityIcons name="chevron-left" size={iconSize.lg} color={colors.text} />
             </Pressable>
             <Text style={styles.addTitle}>Agregar podcast</Text>
           </View>
           <View style={styles.search}>
-            <Ionicons name="search" size={18} color={colors.faint} />
+            <MaterialCommunityIcons name="magnify" size={iconSize.sm} color={colors.faint} />
             <TextInput
               testID="podcast-search"
               style={styles.input}
@@ -196,9 +196,9 @@ export function PodcastsScreen({ cloud, currentId, playing, onPlay }: Props): Re
                   hitSlop={10}
                   onPress={() => void toggleSub(p)}
                 >
-                  <Ionicons
-                    name={subscribed(p.id) ? 'checkmark-circle' : 'add-circle-outline'}
-                    size={28}
+                  <MaterialCommunityIcons
+                    name={subscribed(p.id) ? 'check-circle' : 'plus-circle-outline'}
+                    size={iconSize.lg}
                     color={colors.pink}
                   />
                 </Pressable>
@@ -238,7 +238,7 @@ export function PodcastsScreen({ cloud, currentId, playing, onPlay }: Props): Re
               hitSlop={8}
               style={styles.iconBtn}
             >
-              <Ionicons name="add" size={26} color={colors.text} />
+              <MaterialCommunityIcons name="plus" size={iconSize.lg} color={colors.text} />
             </Pressable>
           </View>
           {error && (
@@ -252,7 +252,7 @@ export function PodcastsScreen({ cloud, currentId, playing, onPlay }: Props): Re
               onPress={() => setShowDownloads(true)}
               style={({ pressed }) => [styles.downloadsRow, pressed && { opacity: 0.6 }]}
             >
-              <Ionicons name="download" size={20} color={colors.pinkSoft} />
+              <MaterialCommunityIcons name="download" size={iconSize.md} color={colors.pink} />
               <Text style={styles.rowTitle}>
                 Descargados · {dl.saved.length === 1 ? '1 episodio' : `${dl.saved.length} episodios`}
               </Text>
@@ -273,7 +273,7 @@ export function PodcastsScreen({ cloud, currentId, playing, onPlay }: Props): Re
         <ShowRow
           show={p}
           onOpen={() => setShow(p)}
-          trailing={<Ionicons name="chevron-forward" size={18} color={colors.faint} />}
+          trailing={<MaterialCommunityIcons name="chevron-right" size={iconSize.sm} color={colors.faint} />}
         />
       )}
     />
@@ -314,7 +314,7 @@ function Cover({ uri, size = 52 }: { uri: string | null; size?: number }): React
     <Image source={{ uri }} style={[styles.cover, { width: size, height: size }]} />
   ) : (
     <View style={[styles.cover, styles.coverEmpty, { width: size, height: size }]}>
-      <Ionicons name="mic" size={size / 2.2} color={colors.faint} />
+      <MaterialCommunityIcons name="microphone" size={size / 2.2} color={colors.faint} />
     </View>
   )
 }
@@ -370,7 +370,7 @@ function ShowScreen(props: {
         ListHeaderComponent={
           <View style={styles.header}>
             <Pressable onPress={props.onClose} accessibilityLabel="Volver" hitSlop={12}>
-              <Ionicons name="chevron-back" size={28} color={colors.text} />
+              <MaterialCommunityIcons name="chevron-left" size={iconSize.lg} color={colors.text} />
             </Pressable>
             <View style={styles.showTop}>
               <Cover uri={show.image} size={96} />
@@ -506,7 +506,7 @@ function EpisodeRow(props: {
               numberOfLines={2}
               style={[
                 styles.rowTitle,
-                on && { color: colors.pinkSoft },
+                on && { color: colors.pink },
                 prog && 'heard' in prog && { color: colors.muted }
               ]}
             >
@@ -514,21 +514,21 @@ function EpisodeRow(props: {
             </Text>
             <Text style={styles.sub}>{info}</Text>
           </View>
-          <Ionicons
+          <MaterialCommunityIcons
             name={on && playing ? 'volume-high' : 'play-circle'}
-            size={30}
-            color={on ? colors.pinkSoft : colors.text}
+            size={iconSize.lg}
+            color={on ? colors.pink : colors.text}
           />
         </Pressable>
         {dl.isBusy(ep.id) ? (
           <ActivityIndicator testID={`episode-downloading-${ep.id}`} size="small" color={colors.pink} />
         ) : dl.isSaved(ep.id) ? (
           <Pressable accessibilityLabel={`Quitar del teléfono: ${ep.title}`} onPress={() => dl.remove(ep)} hitSlop={8}>
-            <Ionicons name="checkmark-circle" size={24} color={colors.pinkSoft} />
+            <MaterialCommunityIcons name="check-circle" size={iconSize.md} color={colors.pink} />
           </Pressable>
         ) : (
           <Pressable accessibilityLabel={`Descargar: ${ep.title}`} onPress={() => void dl.download(ep, show)} hitSlop={8}>
-            <Ionicons name="arrow-down-circle-outline" size={24} color={colors.muted} />
+            <MaterialCommunityIcons name="arrow-down-circle-outline" size={iconSize.md} color={colors.muted} />
           </Pressable>
         )}
       </View>
@@ -566,7 +566,7 @@ function DownloadsScreen(props: {
         <View style={styles.header}>
           {!props.offline && (
             <Pressable onPress={props.onClose} accessibilityLabel="Volver" hitSlop={12}>
-              <Ionicons name="chevron-back" size={28} color={colors.text} />
+              <MaterialCommunityIcons name="chevron-left" size={iconSize.lg} color={colors.text} />
             </Pressable>
           )}
           <Text style={styles.title}>Descargados</Text>
@@ -610,7 +610,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.surfaceHi
   },
-  title: { color: colors.text, fontSize: 30, fontWeight: '800' },
+  title: { color: colors.text, fontSize: 30, fontFamily: fonts.display },
   count: { color: colors.muted, fontSize: 13, marginTop: 4 },
   addTitle: { color: colors.text, fontSize: 26, fontWeight: '800' },
   hint: { color: colors.faint, fontSize: 12, marginTop: 10, lineHeight: 17 },
@@ -629,7 +629,7 @@ const styles = StyleSheet.create({
   section: {
     color: colors.muted,
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: fonts.mono,
     marginTop: 16,
     textTransform: 'uppercase'
   },
@@ -642,7 +642,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 8
   },
-  cover: { borderRadius: 10, backgroundColor: '#27272a' },
+  cover: { borderRadius: 10, backgroundColor: colors.skeleton },
   coverEmpty: { alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, minWidth: 0 },
   rowTitle: { color: colors.text, fontSize: 15, fontWeight: '500' },

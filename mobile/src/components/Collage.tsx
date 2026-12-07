@@ -1,4 +1,5 @@
 import { Image, StyleSheet, Text, View } from 'react-native'
+import { colors } from '../theme'
 
 const TINTS = ['#c4b5fd', '#f9a8d4', '#7dd3fc', '#fdba74', '#86efac']
 
@@ -47,10 +48,10 @@ export function Collage(props: {
 const styles = StyleSheet.create({
   box: {
     overflow: 'hidden',
-    backgroundColor: '#27272a',
+    backgroundColor: colors.skeleton,
     alignItems: 'center',
     justifyContent: 'center'
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  initial: { color: '#09090b', fontWeight: '800' }
+  initial: { color: colors.bg, fontWeight: '800' }
 })

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons'
+import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActivityIndicator,
@@ -16,7 +16,7 @@ import {
 import type { CloudSong, SongRequest } from '../../../src/shared/api'
 import type { BookGroup } from '../books'
 import { Collage } from '../components/Collage'
-import { colors, fmtTime } from '../theme'
+import { colors, fmtTime, fonts, iconSize } from '../theme'
 import type { DownloadProgress } from '../useOffline'
 
 export type DownloadState = 'done' | 'downloading' | 'queued' | 'none'
@@ -211,7 +211,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
 
   const offlineBanner = p.offline && (
     <View testID="offline" style={styles.offline}>
-      <Ionicons name="cloud-offline-outline" size={16} color={colors.text} />
+      <MaterialCommunityIcons name="cloud-off-outline" size={iconSize.sm} color={colors.text} />
       <Text style={styles.offlineText}>Sin conexión: suenan tus canciones descargadas</Text>
     </View>
   )
@@ -236,7 +236,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
     !p.offline &&
     missing.length > 0 && (
       <Pressable style={styles.progressRow} onPress={() => p.onDownload?.(missing)}>
-        <Ionicons name="arrow-down-circle-outline" size={20} color={colors.pinkSoft} />
+        <MaterialCommunityIcons name="arrow-down-circle-outline" size={iconSize.md} color={colors.pink} />
         <Text style={styles.link}>
           {missing.length === visible.length
             ? `Descargar ${missing.length === 1 ? 'la canción' : `las ${missing.length}`} para escuchar sin internet`
@@ -280,7 +280,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
             hitSlop={8}
             style={styles.iconBtn}
           >
-            <Ionicons name="add" size={26} color={colors.text} />
+            <MaterialCommunityIcons name="plus" size={iconSize.lg} color={colors.text} />
           </Pressable>
         )}
         {p.onMenu && !books && (
@@ -290,7 +290,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
             hitSlop={8}
             style={styles.iconBtn}
           >
-            <Ionicons name="ellipsis-horizontal" size={22} color={colors.text} />
+            <MaterialCommunityIcons name="dots-horizontal" size={iconSize.md} color={colors.text} />
           </Pressable>
         )}
       </View>
@@ -354,7 +354,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
                 {a.count === 1 ? '1 canción' : `${a.count} canciones`}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+            <MaterialCommunityIcons name="chevron-right" size={iconSize.sm} color={colors.faint} />
           </Pressable>
         )}
       />
@@ -412,12 +412,12 @@ export function LibraryScreen(p: Props): React.JSX.Element {
               </Text>
             </View>
             {/* Same mark as a downloaded song: what plays right away, with no internet. */}
-            <Ionicons
-              name={b.downloaded === b.count ? 'checkmark-circle' : b.downloaded ? 'checkmark-circle-outline' : 'cloud-outline'}
-              size={22}
+            <MaterialCommunityIcons
+              name={b.downloaded === b.count ? 'check-circle' : b.downloaded ? 'check-circle-outline' : 'cloud-outline'}
+              size={iconSize.md}
               color={b.downloaded ? colors.pink : colors.faint}
             />
-            <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+            <MaterialCommunityIcons name="chevron-right" size={iconSize.sm} color={colors.faint} />
           </Pressable>
         )}
       />
@@ -452,7 +452,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
               style={[styles.card, { width: card }]}
             >
               <View style={[styles.newCover, { width: card, height: card }]}>
-                <Ionicons name="add" size={40} color={colors.muted} />
+                <MaterialCommunityIcons name="plus" size={iconSize.xl} color={colors.muted} />
               </View>
               <Text style={styles.cardTitle}>Nueva playlist</Text>
             </Pressable>
@@ -488,7 +488,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
           hitSlop={8}
           style={styles.iconBtn}
         >
-          <Ionicons name="chevron-back" size={26} color={colors.text} />
+          <MaterialCommunityIcons name="chevron-left" size={iconSize.lg} color={colors.text} />
         </Pressable>
         {p.onMenu && openName === 'playlist' && !p.offline && (
           <Pressable
@@ -497,7 +497,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
             hitSlop={8}
             style={styles.iconBtn}
           >
-            <Ionicons name="ellipsis-horizontal" size={24} color={colors.text} />
+            <MaterialCommunityIcons name="dots-horizontal" size={iconSize.md} color={colors.text} />
           </Pressable>
         )}
       </View>
@@ -523,7 +523,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
           </Text>
           {p.keepDownloaded && (
             <View style={styles.kept}>
-              <Ionicons name="checkmark-circle" size={14} color={colors.pinkSoft} />
+              <MaterialCommunityIcons name="check-circle" size={iconSize.sm} color={colors.pink} />
               <Text style={styles.keptText}>Descargada</Text>
             </View>
           )}
@@ -538,7 +538,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
             p.onPlayAll ? p.onPlayAll(visible) : visible[0] && p.onPlay(visible[0].id)
           }
         >
-          <Ionicons name="play" size={18} color="#fff" />
+          <MaterialCommunityIcons name="play" size={iconSize.sm} color={colors.onPink} />
           <Text style={styles.bigPlayText}>{p.playLabel ?? 'Reproducir'}</Text>
         </Pressable>
         {openName !== 'book' && (
@@ -548,7 +548,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
             disabled={visible.length === 0}
             onPress={() => p.onShuffleAll(visible)}
           >
-            <Ionicons name="shuffle" size={18} color={colors.text} />
+            <MaterialCommunityIcons name="shuffle-variant" size={iconSize.sm} color={colors.text} />
             <Text style={styles.bigOutlineText}>Aleatorio</Text>
           </Pressable>
         )}
@@ -564,7 +564,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
           p.onBookCover &&
           !p.offline && (
             <Pressable style={styles.progressRow} onPress={p.onBookCover}>
-              <Ionicons name="image-outline" size={20} color={colors.pinkSoft} />
+              <MaterialCommunityIcons name="image-outline" size={iconSize.md} color={colors.pink} />
               <Text style={styles.link}>Cambiar portada</Text>
             </Pressable>
           )
@@ -580,9 +580,9 @@ export function LibraryScreen(p: Props): React.JSX.Element {
           <Text style={styles.requestsTitle}>Esperando a la compu ({p.requests.length})</Text>
           {p.requests.map((r) => (
             <View key={r.id} testID={`request-${r.id}`} style={styles.requestRow}>
-              <Ionicons
-                name={r.status === 'failed' ? 'alert-circle-outline' : 'time-outline'}
-                size={18}
+              <MaterialCommunityIcons
+                name={r.status === 'failed' ? 'alert-circle-outline' : 'clock-outline'}
+                size={iconSize.sm}
                 color={r.status === 'failed' ? colors.red : colors.faint}
               />
               <View style={styles.rowText}>
@@ -601,7 +601,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
                   accessibilityLabel={`Reintentar: ${r.title}`}
                   onPress={() => p.onRetryRequest?.(r)}
                 >
-                  <Ionicons name="refresh" size={18} color={colors.pinkSoft} />
+                  <MaterialCommunityIcons name="refresh" size={iconSize.sm} color={colors.pink} />
                 </Pressable>
               )}
               <Pressable
@@ -609,7 +609,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
                 accessibilityLabel={`Cancelar: ${r.title}`}
                 onPress={() => p.onCancelRequest?.(r)}
               >
-                <Ionicons name="close" size={18} color={colors.faint} />
+                <MaterialCommunityIcons name="close" size={iconSize.sm} color={colors.faint} />
               </Pressable>
             </View>
           ))}
@@ -618,7 +618,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
 
       <View style={styles.actions}>
         <View style={styles.search}>
-          <Ionicons name="search" size={18} color={colors.faint} />
+          <MaterialCommunityIcons name="magnify" size={iconSize.sm} color={colors.faint} />
           <TextInput
             testID="search"
             style={styles.searchInput}
@@ -636,7 +636,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
             accessibilityState={{ selected: !!p.onlyDownloaded }}
             onPress={p.onToggleOnlyDownloaded}
           >
-            <Ionicons name="phone-portrait-outline" size={20} color="#fff" />
+            <MaterialCommunityIcons name="cellphone" size={iconSize.md} color={colors.text} />
           </Pressable>
         )}
         <Pressable
@@ -645,7 +645,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
           disabled={visible.length === 0}
           onPress={() => p.onShuffleAll(visible)}
         >
-          <Ionicons name="shuffle" size={22} color="#fff" />
+          <MaterialCommunityIcons name="shuffle-variant" size={iconSize.md} color={colors.onPink} />
         </Pressable>
       </View>
       <View style={styles.sortRow}>
@@ -655,7 +655,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
           hitSlop={8}
           style={styles.sort}
         >
-          <Ionicons name="swap-vertical" size={16} color={colors.muted} />
+          <MaterialCommunityIcons name="swap-vertical" size={iconSize.sm} color={colors.muted} />
           <Text style={styles.sortText}>{az ? 'A–Z' : 'Recientes'}</Text>
         </Pressable>
       </View>
@@ -705,13 +705,13 @@ export function LibraryScreen(p: Props): React.JSX.Element {
                   <Image source={{ uri: s.coverUrl }} style={styles.cover} />
                 ) : (
                   <View style={[styles.cover, styles.coverEmpty]}>
-                    <Ionicons name="musical-note" size={18} color={colors.faint} />
+                    <MaterialCommunityIcons name="music-note" size={iconSize.sm} color={colors.faint} />
                   </View>
                 )}
                 <View style={styles.rowText}>
                   <Text
                     numberOfLines={1}
-                    style={[styles.songTitle, isCurrent && { color: colors.pinkSoft }]}
+                    style={[styles.songTitle, isCurrent && { color: colors.pink }]}
                   >
                     {s.title}
                   </Text>
@@ -729,14 +729,14 @@ export function LibraryScreen(p: Props): React.JSX.Element {
                         color={colors.pink}
                       />
                     ) : st === 'queued' ? (
-                      <Ionicons name="time-outline" size={20} color={colors.faint} />
+                      <MaterialCommunityIcons name="clock-outline" size={iconSize.md} color={colors.faint} />
                     ) : st === 'done' ? (
                       <Pressable
                         accessibilityLabel={`Quitar del teléfono: ${s.title}`}
                         hitSlop={10}
                         onPress={() => confirmRemove(s)}
                       >
-                        <Ionicons name="checkmark-circle" size={22} color={colors.pink} />
+                        <MaterialCommunityIcons name="check-circle" size={iconSize.md} color={colors.pink} />
                       </Pressable>
                     ) : p.offline ? null : (
                       <Pressable
@@ -744,7 +744,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
                         hitSlop={10}
                         onPress={() => p.onDownload?.([s])}
                       >
-                        <Ionicons name="arrow-down-circle-outline" size={22} color={colors.faint} />
+                        <MaterialCommunityIcons name="arrow-down-circle-outline" size={iconSize.md} color={colors.faint} />
                       </Pressable>
                     )}
                   </View>
@@ -784,7 +784,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.surfaceHi
   },
-  title: { color: colors.text, fontSize: 30, fontWeight: '800' },
+  title: { color: colors.text, fontSize: 30, fontFamily: fonts.display },
   count: { color: colors.muted, fontSize: 13, marginTop: 4 },
   segments: { flexDirection: 'row', gap: 8, marginTop: 16 },
   segment: {
@@ -792,7 +792,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
+    borderColor: colors.track,
     justifyContent: 'center'
   },
   segmentOn: { backgroundColor: colors.text, borderColor: colors.text },
@@ -805,7 +805,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     gap: 8
   },
-  requestsTitle: { color: colors.muted, fontSize: 12, fontWeight: '700', letterSpacing: 1 },
+  requestsTitle: { color: colors.muted, fontSize: 12, fontFamily: fonts.mono, letterSpacing: 1 },
   requestRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   requestTitle: { color: colors.text, fontSize: 14 },
   requestError: { color: colors.red, fontSize: 12, marginTop: 2 },
@@ -846,16 +846,16 @@ const styles = StyleSheet.create({
   sortText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
   progressText: { color: colors.muted, fontSize: 13, flex: 1 },
-  link: { color: colors.pinkSoft, fontSize: 14, fontWeight: '600' },
+  link: { color: colors.pink, fontSize: 14, fontWeight: '600' },
   error: { color: colors.red, marginTop: 12, fontSize: 14 },
   empty: { color: colors.faint, textAlign: 'center', padding: 32, fontSize: 15, lineHeight: 22 },
-  openHeader: { paddingTop: 44, paddingBottom: 14, backgroundColor: 'rgba(139,92,246,0.14)' },
+  openHeader: { paddingTop: 44, paddingBottom: 14, backgroundColor: colors.violetSoft },
   openNav: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
   openInfo: { flexDirection: 'row', alignItems: 'flex-end', gap: 16 },
-  kicker: { color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 1.5 },
+  kicker: { color: colors.muted, fontSize: 11, fontFamily: fonts.mono, letterSpacing: 1.5 },
   openTitle: { color: colors.text, fontSize: 26, fontWeight: '800', marginTop: 4 },
   kept: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
-  keptText: { color: colors.pinkSoft, fontSize: 13, fontWeight: '600' },
+  keptText: { color: colors.pink, fontSize: 13, fontWeight: '600' },
   bigButtons: { flexDirection: 'row', gap: 12, marginTop: 16 },
   bigButton: {
     flex: 1,
@@ -867,11 +867,11 @@ const styles = StyleSheet.create({
     gap: 8
   },
   bigPlay: { backgroundColor: colors.pink },
-  bigPlayText: { color: '#fff', fontSize: 15, fontWeight: '700' },
-  bigOutline: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
+  bigPlayText: { color: colors.onPink, fontSize: 15, fontWeight: '700' },
+  bigOutline: { borderWidth: 1, borderColor: colors.track },
   bigOutlineText: { color: colors.text, fontSize: 15, fontWeight: '600' },
   letter: {
-    color: colors.pinkSoft,
+    color: colors.pink,
     fontSize: 13,
     fontWeight: '700',
     paddingHorizontal: 20,
@@ -895,12 +895,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8
   },
   rowActive: { backgroundColor: colors.surface },
-  cover: { width: 48, height: 48, borderRadius: 8, backgroundColor: '#27272a' },
+  cover: { width: 48, height: 48, borderRadius: 8, backgroundColor: colors.skeleton },
   coverEmpty: { alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1, minWidth: 0 },
   songTitle: { color: colors.text, fontSize: 15, fontWeight: '500' },
   artist: { color: colors.muted, fontSize: 13, marginTop: 2 },
-  duration: { color: colors.faint, fontSize: 12, fontVariant: ['tabular-nums'] },
+  duration: { color: colors.faint, fontSize: 12, fontFamily: fonts.mono },
   dl: { width: 26, alignItems: 'center' },
   gridRow: { gap: 16, paddingHorizontal: 20, marginBottom: 18 },
   card: { gap: 6 },
@@ -909,7 +909,7 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: colors.track,
     alignItems: 'center',
     justifyContent: 'center'
   }

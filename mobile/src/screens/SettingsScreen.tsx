@@ -1,9 +1,9 @@
-import { Ionicons } from '@expo/vector-icons'
+import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useState } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { createCloud, normalizeUrl } from '../cloud'
 import type { CloudSettings } from '../settings'
-import { colors } from '../theme'
+import { colors, fonts, iconSize } from '../theme'
 
 interface Props {
   initial: CloudSettings | null
@@ -54,7 +54,7 @@ export function SettingsScreen({ initial, onSave, onCancel, test = defaultTest }
   return (
     <View style={styles.screen}>
       <View style={styles.badge}>
-        <Ionicons name="cloud-outline" size={28} color="#fff" />
+        <MaterialCommunityIcons name="cloud-outline" size={iconSize.lg} color={colors.onPink} />
       </View>
       <Text style={styles.title}>Tu nube</Text>
       <Text style={styles.subtitle}>
@@ -87,7 +87,7 @@ export function SettingsScreen({ initial, onSave, onCancel, test = defaultTest }
       />
 
       {status && (
-        <Text testID="status" style={[styles.status, { color: status.ok ? '#6ee7b7' : colors.red }]}>
+        <Text testID="status" style={[styles.status, { color: status.ok ? colors.green : colors.red }]}>
           {status.text}
         </Text>
       )}
@@ -107,7 +107,7 @@ export function SettingsScreen({ initial, onSave, onCancel, test = defaultTest }
           disabled={busy}
           accessibilityRole="button"
         >
-          {busy ? <ActivityIndicator color="#fff" /> : <Text style={[styles.btnText, styles.bold]}>Guardar</Text>}
+          {busy ? <ActivityIndicator color={colors.onPink} /> : <Text style={[styles.btnText, styles.bold]}>Guardar</Text>}
         </Pressable>
       </View>
     </View>
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
-  title: { color: colors.text, fontSize: 30, fontWeight: '800', marginTop: 16 },
+  title: { color: colors.text, fontSize: 30, fontFamily: fonts.display, marginTop: 16 },
   subtitle: { color: colors.muted, fontSize: 14, marginTop: 6, marginBottom: 24 },
   label: { color: colors.muted, fontSize: 13, fontWeight: '600', marginTop: 14, marginBottom: 6 },
   input: {

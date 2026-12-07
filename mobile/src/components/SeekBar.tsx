@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { PanResponder, StyleSheet, Text, View } from 'react-native'
-import { colors } from '../theme'
+import { colors, fonts } from '../theme'
 
 /** 125 → "2:05"; 7007 → "1:56:47". */
 export function clock(sec: number): string {
@@ -92,8 +92,8 @@ const styles = StyleSheet.create({
   root: { alignSelf: 'stretch', marginTop: 20 },
   // Tall enough to grab with a thumb.
   touch: { height: 40, justifyContent: 'center' },
-  track: { height: 4, borderRadius: 2, backgroundColor: '#3f3f46', overflow: 'hidden' },
-  fill: { height: 4, backgroundColor: colors.pinkSoft },
+  track: { height: 4, borderRadius: 2, backgroundColor: colors.track, overflow: 'hidden' },
+  fill: { height: 4, backgroundColor: colors.pink },
   knob: {
     position: 'absolute',
     width: 16,
@@ -103,5 +103,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.text
   },
   times: { flexDirection: 'row', justifyContent: 'space-between' },
-  time: { color: colors.muted, fontSize: 12, fontVariant: ['tabular-nums'] }
+  time: { color: colors.muted, fontSize: 12, fontFamily: fonts.mono }
 })

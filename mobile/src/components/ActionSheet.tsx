@@ -1,6 +1,6 @@
-import { Ionicons } from '@expo/vector-icons'
+import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
-import { colors } from '../theme'
+import { colors, iconSize } from '../theme'
 
 export interface Action {
   label: string
@@ -46,9 +46,9 @@ export function ActionSheet(props: {
                   {a.label}
                 </Text>
                 {a.checked !== undefined && (
-                  <Ionicons
-                    name={a.checked ? 'checkmark-circle' : 'ellipse-outline'}
-                    size={22}
+                  <MaterialCommunityIcons
+                    name={a.checked ? 'check-circle' : 'circle-outline'}
+                    size={iconSize.md}
                     color={a.checked ? colors.pink : colors.faint}
                   />
                 )}
@@ -62,9 +62,9 @@ export function ActionSheet(props: {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+  backdrop: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: '#1c1a24',
+    backgroundColor: colors.sheet,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons'
+import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useEffect, useRef, useState } from 'react'
 import {
   ActivityIndicator,
@@ -14,7 +14,7 @@ import { currentLine } from '../../../src/shared/lyrics'
 import type { Lyrics } from '../../../src/shared/types'
 import { getLyrics } from '../lyrics'
 import { SeekBar } from '../components/SeekBar'
-import { colors } from '../theme'
+import { colors, fonts, iconSize } from '../theme'
 import type { Player } from '../usePlayer'
 
 /** The song playing, big, with its lyrics (synced ones follow the music). */
@@ -56,7 +56,7 @@ export function NowPlayingScreen({
     <View style={styles.root}>
       <View style={styles.top}>
         <Pressable onPress={onClose} accessibilityLabel="Cerrar" hitSlop={12}>
-          <Ionicons name="chevron-down" size={30} color={colors.text} />
+          <MaterialCommunityIcons name="chevron-down" size={iconSize.lg} color={colors.text} />
         </Pressable>
         <Text style={styles.kicker}>REPRODUCIENDO</Text>
         <View style={{ width: 30 }} />
@@ -66,7 +66,7 @@ export function NowPlayingScreen({
           <Image source={{ uri: song.coverUrl }} style={styles.cover} />
         ) : (
           <View style={[styles.cover, styles.coverEmpty]}>
-            <Ionicons name="musical-notes" size={64} color={colors.faint} />
+            <MaterialCommunityIcons name="music" size={iconSize.xl} color={colors.faint} />
           </View>
         )}
         <Text style={styles.title}>{song.title}</Text>
@@ -110,9 +110,9 @@ const styles = StyleSheet.create({
     paddingTop: 52,
     paddingBottom: 8
   },
-  kicker: { color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 2 },
+  kicker: { color: colors.muted, fontSize: 11, fontFamily: fonts.mono, letterSpacing: 2 },
   content: { paddingHorizontal: 24, paddingBottom: 40, alignItems: 'center' },
-  cover: { width: 280, height: 280, borderRadius: 16, backgroundColor: '#27272a', marginTop: 12 },
+  cover: { width: 280, height: 280, borderRadius: 16, backgroundColor: colors.skeleton, marginTop: 12 },
   coverEmpty: { alignItems: 'center', justifyContent: 'center' },
   title: {
     color: colors.text,
