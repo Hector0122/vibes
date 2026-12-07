@@ -44,14 +44,14 @@ export function Library(p: Props): React.JSX.Element {
   return (
     <div className="relative flex-1 overflow-y-auto">
       <header className="px-8 pt-10 pb-6">
-        <p className="text-xs font-semibold tracking-widest text-neutral-400 uppercase">Biblioteca</p>
-        <h1 className="mt-1 text-4xl font-bold tracking-tight">Tu música</h1>
+        <p className="font-mono text-xs tracking-widest text-neutral-400 uppercase">Biblioteca</p>
+        <h1 className="mt-1 font-display text-4xl">Tu música</h1>
         <p className="mt-2 text-sm text-neutral-400">
           {p.songs.length} canciones · {withAudio} descargadas · {inCloud} en la nube
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <button
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-violet-500 to-pink-500 text-white shadow-lg shadow-pink-500/30 transition hover:scale-105 active:scale-95 disabled:opacity-40"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-violet-500 to-pink-500 text-(--onPrimary) shadow-lg shadow-pink-500/30 transition hover:scale-105 active:scale-95 disabled:opacity-40"
             aria-label="Reproducir todo"
             title="Reproducir todo"
             disabled={withAudio === 0}

@@ -22,7 +22,7 @@ export function CloudSettings({ onClose }: { onClose: () => void }): React.JSX.E
     (e as Error).message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-(--overlay) backdrop-blur-sm" onClick={onClose}>
       <div
         role="dialog"
         aria-label="Nube"
@@ -30,7 +30,7 @@ export function CloudSettings({ onClose }: { onClose: () => void }): React.JSX.E
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-violet-500 to-pink-500">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-violet-500 to-pink-500 text-(--onPrimary)">
             <CloudIcon className="h-5 w-5" />
           </span>
           <div>
