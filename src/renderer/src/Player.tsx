@@ -217,7 +217,7 @@ export function Player({
   return (
     <footer
       className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-6 border-t border-white/5 px-4 py-3 transition-colors duration-1000"
-      style={{ backgroundColor: 'color-mix(in srgb, rgb(var(--accent)) 8%, #0c0b10)' }}
+      style={{ backgroundColor: 'color-mix(in srgb, rgb(var(--tint)) 8%, var(--surface))' }}
     >
       <audio
         ref={audio}

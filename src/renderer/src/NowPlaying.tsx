@@ -62,7 +62,7 @@ export function NowPlaying({
 
   return (
     <div
-      className="absolute inset-0 z-40 overflow-hidden bg-[#09090b]"
+      className="absolute inset-0 z-40 overflow-hidden bg-neutral-950"
       data-testid="now-playing-view"
       role="dialog"
       aria-label="Reproduciendo ahora"
@@ -78,7 +78,7 @@ export function NowPlaying({
         className="absolute inset-0 transition-colors duration-1000"
         style={{
           background:
-            'linear-gradient(135deg, rgb(var(--accent) / 0.35), rgb(9 9 11 / 0.75) 55%, rgb(9 9 11 / 0.95))'
+            'linear-gradient(135deg, rgb(var(--tint) / 0.35), color-mix(in srgb, var(--background) 75%, transparent) 55%, color-mix(in srgb, var(--background) 95%, transparent))'
         }}
       />
       <button className="icon absolute top-4 right-4 z-10 bg-black/30" aria-label="Cerrar" onClick={onClose}>

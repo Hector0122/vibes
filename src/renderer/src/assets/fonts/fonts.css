@@ -1,0 +1,16 @@
+/* Fuentes de marca para web. Copia fonts/ completa (los .woff2 junto a este archivo).
+   Los .ttf se quedan solo para React Native. */
+@font-face {
+  font-family: 'Archivo Black';
+  src: url('./ArchivoBlack-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./IBMPlexMono-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}

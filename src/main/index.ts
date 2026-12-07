@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, Menu, nativeImage, safeStorage, shell, Tray } from 'electron'
+import { app, BrowserWindow, ipcMain, Menu, nativeImage, nativeTheme, safeStorage, shell, Tray } from 'electron'
 import { mkdirSync } from 'fs'
 import { join } from 'path'
 import { YOUTUBE_ID_RE } from '../shared/api'
@@ -323,7 +323,8 @@ async function main(): Promise<void> {
     height: 760,
     minWidth: 720,
     minHeight: 480,
-    backgroundColor: '#0a0a0a',
+    // --background de tokens.css en cada modo, para que no parpadee al abrir.
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0A0B0D' : '#FFFFFF',
     title: 'Vibes',
     autoHideMenuBar: true,
     // Started at login: only the icon in the bar until it's opened.

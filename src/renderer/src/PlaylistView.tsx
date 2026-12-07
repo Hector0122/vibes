@@ -25,7 +25,7 @@ function Mosaic({ songs }: { songs: LocalSong[] }): React.JSX.Element {
     <div className="grid h-40 w-40 shrink-0 grid-cols-2 grid-rows-2 overflow-hidden rounded-2xl bg-linear-to-br from-violet-500 to-pink-500 shadow-2xl shadow-black/50">
       {covers.length < 4 ? (
         <div className="col-span-2 row-span-2 flex items-center justify-center">
-          <ListIcon className="h-14 w-14 text-white/90" />
+          <ListIcon className="h-14 w-14 text-(--onPrimary)/90" />
         </div>
       ) : (
         covers.map((c) => <img key={c} src={c} alt="" className="h-full w-full object-cover" />)
@@ -87,7 +87,7 @@ export function PlaylistView(p: Props): React.JSX.Element {
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <button
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-violet-500 to-pink-500 text-white shadow-lg shadow-pink-500/30 transition hover:scale-105 active:scale-95 disabled:opacity-40"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-violet-500 to-pink-500 text-(--onPrimary) shadow-lg shadow-pink-500/30 transition hover:scale-105 active:scale-95 disabled:opacity-40"
               aria-label="Reproducir playlist"
               disabled={playable.length === 0}
               onClick={p.onPlayAll}

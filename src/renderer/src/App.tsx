@@ -298,7 +298,7 @@ export default function App(): React.JSX.Element {
     <div
       className="flex h-screen flex-col"
       data-accent={accent}
-      style={{ '--accent': accent } as React.CSSProperties}
+      style={{ '--tint': accent } as React.CSSProperties}
     >
       {update && (
         <div role="status" className="flex items-center gap-3 border-b border-white/5 bg-pink-500/10 px-4 py-2 text-sm">
@@ -321,7 +321,7 @@ export default function App(): React.JSX.Element {
       <div id="stage" className="relative flex min-h-0 flex-1">
         <aside className="flex w-60 shrink-0 flex-col gap-6 border-r border-white/5 bg-black/30 p-4">
           <div className="flex items-center gap-2.5 px-2 pt-1">
-            <Logo className="h-8 w-8 drop-shadow-[0_4px_12px_rgba(236,72,153,0.35)]" />
+            <Logo className="h-8 w-8 drop-shadow-[0_4px_12px_color-mix(in_srgb,var(--primary)_35%,transparent)]" />
             <span className="text-xl font-bold tracking-tight">Vibes</span>
           </div>
 
@@ -465,7 +465,7 @@ export default function App(): React.JSX.Element {
           <div
             className="pointer-events-none absolute inset-x-0 top-0 h-96 transition-colors duration-1000"
             style={{
-              backgroundColor: 'rgb(var(--accent) / 0.3)',
+              backgroundColor: 'rgb(var(--tint) / 0.3)',
               maskImage: 'linear-gradient(to bottom, black, transparent)'
             }}
           />

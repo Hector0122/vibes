@@ -46,7 +46,7 @@ export function SongTable(p: Props): React.JSX.Element {
 
   return (
     <div className="px-6 pb-8">
-      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-white/5 bg-[#0f0d14]/90 px-2 py-2 text-xs font-medium tracking-wider text-neutral-500 uppercase backdrop-blur">
+      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-white/5 bg-neutral-900/90 px-2 py-2 text-xs font-medium tracking-wider text-neutral-500 uppercase backdrop-blur">
         <span className="grid flex-1 grid-cols-[2.5rem_minmax(0,1.6fr)_minmax(0,1fr)_3.5rem] gap-4">
           <span className="text-center">#</span>
           <span>Título</span>

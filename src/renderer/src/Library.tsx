@@ -51,7 +51,7 @@ export function Library(p: Props): React.JSX.Element {
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <button
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-violet-500 to-pink-500 text-white shadow-lg shadow-pink-500/30 transition hover:scale-105 active:scale-95 disabled:opacity-40"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-violet-500 to-pink-500 text-(--onPrimary) shadow-lg shadow-pink-500/30 transition hover:scale-105 active:scale-95 disabled:opacity-40"
             aria-label="Reproducir todo"
             title="Reproducir todo"
             disabled={withAudio === 0}

@@ -1,11 +1,78 @@
 @import 'tailwindcss';
+/* arcd_kit (Hector0122/arcd_kit @ 0f2c6f2): tokens.css y fonts/ se copian tal cual, no se editan aquí. */
+@import './tokens.css';
+@import './fonts/fonts.css';
+
+/* Tailwind apunta a los tokens del kit: las clases de la app no cambian, sus valores salen de tokens.css.
+   Los grises y el blanco/negro siguen el modo (claro u oscuro), así que bg-white/5 o text-neutral-400
+   funcionan en los dos. "inline" hace que cada clase use var(--…) del kit directamente. */
+@theme inline {
+  /* Texto y superficies. white/black son "frente" y "fondo"; en oscuro se ven como antes. */
+  --color-white: var(--text);
+  --color-black: var(--background);
+  --color-neutral-50: var(--text);
+  --color-neutral-100: var(--text);
+  --color-neutral-200: var(--text);
+  --color-neutral-300: color-mix(in srgb, var(--text) 50%, var(--textSecondary));
+  --color-neutral-400: var(--textSecondary);
+  --color-neutral-500: var(--textTertiary);
+  --color-neutral-600: var(--textMuted);
+  --color-neutral-700: var(--border);
+  --color-neutral-800: var(--surfaceAlt);
+  --color-neutral-900: var(--surface);
+  --color-neutral-950: var(--background);
+
+  /* Marca vibes: rosa = primary, violeta = accent. */
+  --color-pink-300: color-mix(in srgb, var(--primary) 70%, var(--text));
+  --color-pink-400: var(--primary);
+  --color-pink-500: var(--primary);
+  --color-violet-300: color-mix(in srgb, var(--accent) 70%, var(--text));
+  --color-violet-400: var(--accent);
+  --color-violet-500: var(--accent);
+
+  /* Estados. */
+  --color-red-200: var(--danger);
+  --color-red-300: var(--danger);
+  --color-red-400: var(--danger);
+  --color-red-500: var(--danger);
+  --color-emerald-300: var(--success);
+  --color-emerald-400: var(--success);
+  --color-emerald-500: var(--success);
+  --color-amber-400: var(--warning);
+
+  /* Tipografía. Mismos nombres que el kit: --font-mono y --font-display son las de tokens.css. */
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+
+  /* Radios: cada clase toma el radio del kit más cercano al que tenía (el espaciado de Tailwind, 4px, ya es el del kit). */
+  --radius-md: var(--radius-xs);
+  --radius-lg: var(--radius-sm);
+  --radius-xl: var(--radius-md);
+  --radius-2xl: var(--radius-md);
+
+  /* Motion. */
+  --default-transition-duration: var(--dur-fast);
+  --default-transition-timing-function: var(--ease-standard);
+  --ease-in: var(--ease-accelerate);
+  --ease-out: var(--ease-decelerate);
+  --ease-in-out: var(--ease-standard);
+}
+
+/* Sombras: los valores de tokens.css, escritos tal cual porque Tailwind necesita el valor
+   para teñirlas (shadow-pink-500/30). xl y 2xl quedan de Tailwind: el kit no tiene esas. */
+@theme {
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.12);
+  --shadow-md: 0 6px 10px rgba(0, 0, 0, 0.16);
+  --shadow-lg: 0 12px 20px rgba(0, 0, 0, 0.22);
+}
 
 @layer base {
   html,
   body {
-    background: #09090b;
-    color: #f4f4f5;
-    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     user-select: none;
   }
@@ -16,13 +83,13 @@
     width: 10px;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgb(255 255 255 / 0.12);
+    background: color-mix(in srgb, var(--text) 12%, transparent);
     border-radius: 999px;
     border: 3px solid transparent;
     background-clip: content-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(255 255 255 / 0.22);
+    background-color: color-mix(in srgb, var(--text) 22%, transparent);
   }
 }
 
@@ -31,7 +98,7 @@
     @apply inline-flex items-center justify-center gap-2 rounded-full bg-white/5 px-4 py-1.5 text-sm font-medium text-neutral-200 ring-1 ring-white/10 transition hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-40;
   }
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-violet-500 to-pink-500 px-4 py-1.5 text-sm font-semibold text-white shadow-lg shadow-pink-500/20 transition hover:brightness-110 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-violet-500 to-pink-500 px-4 py-1.5 text-sm font-semibold text-(--onPrimary) shadow-lg shadow-pink-500/20 transition hover:brightness-110 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40;
   }
   .icon {
     @apply inline-flex items-center justify-center rounded-full p-2 text-neutral-400 transition hover:bg-white/5 hover:text-white;
@@ -56,20 +123,20 @@
     appearance: none;
     height: 4px;
     border-radius: 999px;
-    background: linear-gradient(to right, #fff var(--p), rgb(255 255 255 / 0.15) var(--p));
+    background: linear-gradient(to right, var(--text) var(--p), color-mix(in srgb, var(--text) 15%, transparent) var(--p));
     cursor: pointer;
   }
   .slider:hover {
-    background: linear-gradient(to right, #c084fc, #f472b6 var(--p), rgb(255 255 255 / 0.15) var(--p));
+    background: linear-gradient(to right, var(--accent), var(--primary) var(--p), color-mix(in srgb, var(--text) 15%, transparent) var(--p));
   }
   .slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     width: 12px;
     height: 12px;
     border-radius: 999px;
-    background: #fff;
+    background: var(--text);
     opacity: 0;
-    transition: opacity 0.15s;
+    transition: opacity var(--dur-fast) var(--ease-standard);
   }
   .slider:hover::-webkit-slider-thumb {
     opacity: 1;
@@ -85,7 +152,7 @@
   .eq span {
     width: 3px;
     border-radius: 1px;
-    background: #f472b6;
+    background: var(--primary);
     animation: eq 0.9s ease-in-out infinite;
   }
   .eq span:nth-child(2) {
@@ -106,5 +173,16 @@
   }
   50% {
     height: 100%;
+  }
+}
+
+/* El kit pide respetar "reducir movimiento". */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
