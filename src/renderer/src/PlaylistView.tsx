@@ -53,7 +53,7 @@ export function PlaylistView(p: Props): React.JSX.Element {
       <header className="flex items-end gap-6 px-8 pt-10 pb-6">
         <Mosaic songs={p.songs} />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold tracking-widest text-neutral-400 uppercase">Playlist</p>
+          <p className="font-mono text-xs tracking-widest text-neutral-400 uppercase">Playlist</p>
           {editing ? (
             <form
               onSubmit={async (e) => {
@@ -65,7 +65,7 @@ export function PlaylistView(p: Props): React.JSX.Element {
               <input
                 autoFocus
                 aria-label="Nombre de la playlist"
-                className="mt-1 w-full max-w-xl rounded-lg bg-white/10 px-3 py-1 text-4xl font-bold tracking-tight outline-none ring-1 ring-violet-500/70"
+                className="mt-1 w-full max-w-xl rounded-lg bg-white/10 px-3 py-1 font-display text-4xl outline-none ring-1 ring-violet-500/70"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 onBlur={() => setEditing(false)}
@@ -74,7 +74,7 @@ export function PlaylistView(p: Props): React.JSX.Element {
             </form>
           ) : (
             <h1
-              className="mt-1 cursor-text truncate text-4xl font-bold tracking-tight"
+              className="mt-1 cursor-text truncate font-display text-4xl"
               title="Clic para renombrar"
               onClick={() => setEditing(true)}
             >

@@ -44,8 +44,8 @@ export function Library(p: Props): React.JSX.Element {
   return (
     <div className="relative flex-1 overflow-y-auto">
       <header className="px-8 pt-10 pb-6">
-        <p className="text-xs font-semibold tracking-widest text-neutral-400 uppercase">Biblioteca</p>
-        <h1 className="mt-1 text-4xl font-bold tracking-tight">Tu música</h1>
+        <p className="font-mono text-xs tracking-widest text-neutral-400 uppercase">Biblioteca</p>
+        <h1 className="mt-1 font-display text-4xl">Tu música</h1>
         <p className="mt-2 text-sm text-neutral-400">
           {p.songs.length} canciones · {withAudio} descargadas · {inCloud} en la nube
         </p>

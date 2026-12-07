@@ -114,7 +114,7 @@ export function Home({
     <div className="relative flex-1 overflow-y-auto">
       <div className="px-8 pt-10 pb-8">
         <p className="text-sm font-medium text-neutral-400">{greeting()}</p>
-        <h1 className="mt-1 text-4xl font-bold tracking-tight">¿Qué quieres escuchar?</h1>
+        <h1 className="mt-1 font-display text-4xl">¿Qué quieres escuchar?</h1>
         <form onSubmit={search} className="mt-6 flex max-w-2xl gap-3">
           <div className="relative flex-1">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-neutral-400" />

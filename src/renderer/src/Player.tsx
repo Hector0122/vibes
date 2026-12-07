@@ -331,7 +331,7 @@ export function Player({
           <span className="w-[34px]" />
         </div>
         <div className="flex w-full max-w-xl items-center gap-2">
-          <span className="w-10 text-right text-[11px] text-neutral-400 tabular-nums">{fmt(time)}</span>
+          <span className="w-10 text-right text-[11px] text-neutral-400 font-mono tabular-nums">{fmt(time)}</span>
           <input
             type="range"
             aria-label="Posición"
@@ -345,7 +345,7 @@ export function Player({
               if (audio.current) audio.current.currentTime = Number(e.target.value)
             }}
           />
-          <span className="w-10 text-[11px] text-neutral-400 tabular-nums">{fmt(duration)}</span>
+          <span className="w-10 text-[11px] text-neutral-400 font-mono tabular-nums">{fmt(duration)}</span>
         </div>
       </div>
 

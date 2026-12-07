@@ -322,7 +322,7 @@ export default function App(): React.JSX.Element {
         <aside className="flex w-60 shrink-0 flex-col gap-6 border-r border-white/5 bg-black/30 p-4">
           <div className="flex items-center gap-2.5 px-2 pt-1">
             <Logo className="h-8 w-8 drop-shadow-[0_4px_12px_color-mix(in_srgb,var(--primary)_35%,transparent)]" />
-            <span className="text-xl font-bold tracking-tight">Vibes</span>
+            <span className="font-display text-xl">Vibes</span>
           </div>
 
           <nav className="space-y-1">
@@ -348,7 +348,7 @@ export default function App(): React.JSX.Element {
 
           <div className="-mt-2 flex min-h-0 flex-col space-y-1">
             <div className="flex items-center justify-between px-3 pb-1">
-              <p className="text-[11px] font-semibold tracking-widest text-neutral-500 uppercase">Playlists</p>
+              <p className="font-mono text-[11px] tracking-widest text-neutral-500 uppercase">Playlists</p>
               <button
                 className="icon p-1"
                 aria-label="Nueva playlist"
@@ -418,7 +418,7 @@ export default function App(): React.JSX.Element {
           </div>
 
           <div className="space-y-1">
-            <p className="px-3 pb-1 text-[11px] font-semibold tracking-widest text-neutral-500 uppercase">
+            <p className="px-3 pb-1 font-mono text-[11px] tracking-widest text-neutral-500 uppercase">
               Herramientas
             </p>
             {/* eSound is only for bringing an existing library in: once there is music, it goes away. */}
