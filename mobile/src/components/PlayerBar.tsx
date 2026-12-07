@@ -1,6 +1,6 @@
-import { Ionicons } from '@expo/vector-icons'
+import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native'
-import { colors } from '../theme'
+import { colors, iconSize } from '../theme'
 import type { Player } from '../usePlayer'
 import { SleepTimer } from './SleepTimer'
 
@@ -26,7 +26,7 @@ export function PlayerBar({
           <Image source={{ uri: s.coverUrl }} style={styles.cover} />
         ) : (
           <View style={[styles.cover, styles.coverEmpty]}>
-            <Ionicons name="musical-note" size={18} color={colors.faint} />
+            <MaterialCommunityIcons name="music-note" size={iconSize.sm} color={colors.faint} />
           </View>
         )}
         <Pressable style={styles.text} onPress={onOpen} accessibilityLabel="Abrir lo que suena">
@@ -47,14 +47,14 @@ export function PlayerBar({
           hitSlop={8}
           onPress={() => player.setShuffle(!player.shuffle)}
         >
-          <Ionicons
-            name="shuffle"
-            size={22}
-            color={player.shuffle ? colors.pinkSoft : colors.muted}
+          <MaterialCommunityIcons
+            name="shuffle-variant"
+            size={iconSize.md}
+            color={player.shuffle ? colors.pink : colors.muted}
           />
         </Pressable>
         <Pressable accessibilityLabel="Anterior" hitSlop={8} onPress={player.prev}>
-          <Ionicons name="play-skip-back" size={22} color={colors.text} />
+          <MaterialCommunityIcons name="skip-previous" size={iconSize.md} color={colors.text} />
         </Pressable>
         <Pressable
           accessibilityLabel={player.playing ? 'Pausar' : 'Reproducir'}
@@ -62,18 +62,18 @@ export function PlayerBar({
           onPress={player.toggle}
         >
           {player.loading ? (
-            <ActivityIndicator color="#000" />
+            <ActivityIndicator color={colors.bg} />
           ) : (
-            <Ionicons
+            <MaterialCommunityIcons
               name={player.playing ? 'pause' : 'play'}
-              size={22}
-              color="#000"
+              size={iconSize.md}
+              color={colors.bg}
               style={player.playing ? null : { marginLeft: 2 }}
             />
           )}
         </Pressable>
         <Pressable accessibilityLabel="Siguiente" hitSlop={8} onPress={player.next}>
-          <Ionicons name="play-skip-forward" size={22} color={colors.text} />
+          <MaterialCommunityIcons name="skip-next" size={iconSize.md} color={colors.text} />
         </Pressable>
       </View>
     </View>
@@ -82,13 +82,13 @@ export function PlayerBar({
 
 const styles = StyleSheet.create({
   bar: {
-    backgroundColor: '#15131c',
+    backgroundColor: colors.sheet,
     borderTopColor: colors.border,
     borderTopWidth: 1,
     paddingBottom: 10
   },
-  track: { height: 3, backgroundColor: 'rgba(255,255,255,0.12)' },
-  fill: { height: 3, backgroundColor: colors.pinkSoft },
+  track: { height: 3, backgroundColor: colors.track },
+  fill: { height: 3, backgroundColor: colors.pink },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingTop: 10
   },
-  cover: { width: 46, height: 46, borderRadius: 8, backgroundColor: '#27272a' },
+  cover: { width: 46, height: 46, borderRadius: 8, backgroundColor: colors.skeleton },
   coverEmpty: { alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, minWidth: 0 },
   title: { color: colors.text, fontSize: 15, fontWeight: '600' },
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#fff',
+    backgroundColor: colors.text,
     alignItems: 'center',
     justifyContent: 'center'
   }

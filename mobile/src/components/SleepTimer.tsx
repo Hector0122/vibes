@@ -1,7 +1,7 @@
-import { Ionicons } from '@expo/vector-icons'
+import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useState } from 'react'
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
-import { colors } from '../theme'
+import { colors, iconSize } from '../theme'
 import type { Player } from '../usePlayer'
 
 const OPTIONS: { label: string; value: { minutes: number } | 'endOfSong' }[] = [
@@ -31,10 +31,10 @@ export function SleepTimer({ player }: { player: Player }): React.JSX.Element {
         hitSlop={8}
         onPress={() => setOpen(true)}
       >
-        <Ionicons
-          name={s ? 'moon' : 'moon-outline'}
-          size={20}
-          color={s ? colors.pinkSoft : colors.muted}
+        <MaterialCommunityIcons
+          name="weather-night"
+          size={iconSize.md}
+          color={s ? colors.pink : colors.muted}
         />
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
@@ -77,16 +77,16 @@ export function SleepTimer({ player }: { player: Player }): React.JSX.Element {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
+  backdrop: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: '#1c1a24',
+    backgroundColor: colors.sheet,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
     paddingBottom: 36
   },
   title: { color: colors.text, fontSize: 18, fontWeight: '700', marginBottom: 4 },
-  left: { color: colors.pinkSoft, fontSize: 13, marginBottom: 8 },
+  left: { color: colors.pink, fontSize: 13, marginBottom: 8 },
   option: { paddingVertical: 14, borderBottomColor: colors.border, borderBottomWidth: 1 },
   optionText: { color: colors.text, fontSize: 16 }
 })

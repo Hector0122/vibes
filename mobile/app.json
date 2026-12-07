@@ -32,7 +32,15 @@
         }
       ],
       "expo-secure-store",
-      "expo-font",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/ArchivoBlack-Regular.ttf",
+            "./assets/fonts/IBMPlexMono-Medium.ttf"
+          ]
+        }
+      ],
       "expo-asset",
       [
         "react-native-android-widget",
@@ -58,11 +66,11 @@
       ]
     ],
     "scheme": "vibes",
-    "backgroundColor": "#09090b",
+    "backgroundColor": "#0A0B0D",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#09090b"
+      "backgroundColor": "#0A0B0D"
     }
   }
 }
