@@ -99,15 +99,28 @@ export class Playlists {
   }
 
   /**
-   * The automatic "Inglés" and "Español" playlists: every song of that language,
-   * in `songs`' order. Rewritten each time (edits to them don't last). True if
-   * anything changed.
+   * Songs put by hand in "Inglés" / "Español" (here or on the phone): there
+   * with another language or none. That says which language they are.
+   */
+  handPicked(songs: { id: string; lang?: Lang | null }[]): Map<string, Lang> {
+    const out = new Map<string, Lang>()
+    for (const [lang] of LANG_PLAYLISTS) {
+      const ids = new Set(this.items.find((x) => x.id === `lang-${lang}`)?.songIds)
+      for (const s of songs) if (ids.has(s.id) && s.lang !== lang) out.set(s.id, lang)
+    }
+    return out
+  }
+
+  /**
+   * The automatic "Inglés" and "Español" playlists: every song of that language
+   * (or put there by hand), in `songs`' order. True if anything changed.
    */
   async syncByLang(songs: { id: string; lang?: Lang | null }[], now = Date.now()): Promise<boolean> {
+    const picked = this.handPicked(songs)
     let changed = false
     for (const [lang, name] of LANG_PLAYLISTS) {
       const id = `lang-${lang}`
-      const songIds = songs.filter((s) => s.lang === lang).map((s) => s.id)
+      const songIds = songs.filter((s) => (picked.get(s.id) ?? s.lang) === lang).map((s) => s.id)
       const p = this.items.find((x) => x.id === id)
       if (!p) this.items.push({ id, name, songIds, createdAt: now, updatedAt: now })
       else if (p.name === name && p.songIds.join() === songIds.join()) continue
