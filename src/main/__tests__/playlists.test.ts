@@ -84,12 +84,16 @@ describe('Playlists', () => {
     expect(byId(pl, 'lang-es')).toMatchObject({ name: 'Español', songIds: ['a', 'e'] })
     expect(await pl.syncByLang(songs, 2)).toBe(false) // nothing new: no write, no sync
 
-    // A song is detected, another deleted, and someone edited the playlist by hand.
-    await pl.add('lang-es', ['b'])
-    expect(await pl.syncByLang([{ id: 'c', lang: 'es' }, { id: 'b', lang: 'en' }, { id: 'e', lang: 'es' }], 3)).toBe(true)
+    // A song is detected, another deleted, and one with no language is put in "Inglés" by hand: it stays.
+    await pl.add('lang-en', ['n'])
+    const later = [{ id: 'c', lang: 'es' as const }, { id: 'b', lang: 'en' as const }, { id: 'n', lang: null }, { id: 'e', lang: 'es' as const }]
+    expect(pl.handPicked(later)).toEqual(new Map([['n', 'en']]))
+    expect(await pl.syncByLang(later, 3)).toBe(true)
     const again = await reopen()
     expect(byId(again, 'lang-es')).toMatchObject({ songIds: ['c', 'e'], updatedAt: 3 })
-    expect(byId(again, 'lang-en')).toMatchObject({ songIds: ['b'], updatedAt: 1 })
+    expect(byId(again, 'lang-en')).toMatchObject({ songIds: ['b', 'n'] }) // already right: not rewritten
+    // Once its language says so, nothing is hand-picked anymore and nothing changes.
+    expect(again.handPicked([{ id: 'n', lang: 'en' }])).toEqual(new Map())
     expect(again.list().map((p) => p.name)).toEqual(['Mía', 'Inglés', 'Español'])
   })
 })

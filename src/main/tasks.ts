@@ -81,12 +81,13 @@ export async function downloadMissing(ctx: TaskContext): Promise<TaskProgress> {
 export async function detectLanguages(
   ctx: TaskContext,
   lyrics: (s: LocalSong) => Promise<string | null>,
-  client: CloudClient | null
+  client: CloudClient | null,
+  handPicked: Map<string, Lang> = new Map() // the user said so: beats lyrics and artist
 ): Promise<number> {
   const songs = ctx.library.list() // saved or not: shuffle plays them all
   const own = new Map<string, Lang>()
   for (const s of songs) {
-    let l = s.lang
+    let l = handPicked.get(s.id) ?? s.lang
     if (l === undefined) {
       try {
         l = songLang(await lyrics(s), s.title)
@@ -101,7 +102,7 @@ export async function detectLanguages(
   let changed = 0
   for (const s of songs) {
     const now = ctx.library.get(s.id)!
-    if (now.lang === undefined) continue // its lyrics couldn't be checked yet
+    if (now.lang === undefined && !handPicked.has(s.id)) continue // its lyrics couldn't be checked yet
     const l = all.get(s.id) ?? null
     if (now.lang !== l) await setSong(ctx, s.id, { lang: l })
     if (s.lang === l || !client || !now.uploaded || !hasAudio(ctx, now)) continue

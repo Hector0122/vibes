@@ -273,8 +273,8 @@ async function main(): Promise<void> {
       // Songs deleted on the phone go here too.
       await forget(await applyCloudDeletions(ctx, client))
     }
-    // The language of new songs (shuffle doesn't mix them), up to the phone too.
-    const langs = await detectLanguages(ctx, lyricsText, client)
+    // The language of new songs (or the one given by putting it in "Inglés" / "Español"), up to the phone too.
+    const langs = await detectLanguages(ctx, lyricsText, client, playlists.handPicked(library.list()))
     if (langs) console.log(`Idioma actualizado en la nube: ${langs} canciones`)
     // The "Inglés" / "Español" playlists follow the languages, here and on the phone.
     if (await playlists.syncByLang(library.list())) {
