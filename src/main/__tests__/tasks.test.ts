@@ -295,6 +295,22 @@ describe('detectLanguages', () => {
     await detectLanguages(ctx, async () => 'Estoy cansado de la vida, de que todo sea para nada', null)
     expect(ctx.library.get('notsaved000')?.lang).toBe('es')
   })
+
+  it('a song put in "Inglés" by hand is English: beats its artist, even before its lyrics are checked', async () => {
+    const song = (id: string, title: string, artists: string) => ({ id, title, artists, album: null, deezerId: null,
+      deezerArtistId: null, isrc: null, durationSec: 200, coverUrl: null, saved: true, playCount: 0 })
+    await ctx.library.merge([song('afuera00000', 'Afuera', 'Caifanes'), song('cover000000', 'Hello', 'Caifanes'), song('fan00000000', 'Karma Police', 'fan upload')])
+    await detectLanguages(ctx, async (s) => (s.id === 'afuera00000' ? 'Estoy cansado de la vida, de que todo sea para nada' : null), null)
+    expect(ctx.library.get('cover000000')?.lang).toBe('es') // by its artist
+    await ctx.library.merge([song('new00000000', 'Creep', 'fan upload')]) // lyrics not checked yet
+
+    const picked = new Map([['cover000000', 'en'], ['fan00000000', 'en'], ['new00000000', 'en']] as const)
+    await detectLanguages(ctx, async () => { throw new Error('sin internet') }, null, new Map(picked))
+    expect(['afuera00000', 'cover000000', 'fan00000000', 'new00000000'].map((id) => ctx.library.get(id)?.lang)).toEqual(['es', 'en', 'en', 'en'])
+    // And it lasts: the next run, without the hint, keeps it.
+    await detectLanguages(ctx, async () => null, null)
+    expect(ctx.library.get('cover000000')?.lang).toBe('en')
+  })
 })
 
 describe('deleting songs', () => {
