@@ -6,13 +6,16 @@ export const mockDownloads = {
   /** How many bytes each downloaded URL yields; default 1. */
   size: (_url: string): number => 1,
   /** Throw to make a download fail. */
-  hook: async (_url: string): Promise<void> => {},
-  urls: [] as string[]
+  hook: async (_url: string, _range?: string): Promise<void> => {},
+  urls: [] as string[],
+  /** The Range header of each download ('' when none). */
+  ranges: [] as string[]
 }
 /** Uploads (PUT to a signed URL) and the system file picker. */
 export const mockUploads = { urls: [] as string[], status: 200 }
 export const mockPick = { uris: [] as string[] }
 export const UploadType = { BINARY_CONTENT: 0, MULTIPART: 1 }
+export const FileMode = { ReadWrite: 'rw', ReadOnly: 'r', WriteOnly: 'w', Append: 'wa', Truncate: 'wt' }
 
 export function mockFsReset(): void {
   mockUploads.urls = []
@@ -23,6 +26,7 @@ export function mockFsReset(): void {
   mockDownloads.size = () => 1
   mockDownloads.hook = async () => {}
   mockDownloads.urls = []
+  mockDownloads.ranges = []
 }
 
 type Part = string | File | Directory
@@ -56,14 +60,26 @@ export class File {
   get name(): string {
     return decodeURIComponent(this.uri.split('/').pop() ?? '')
   }
-  open() {
-    const data = mockDisk.get(this.uri) ?? ''
+  create(): void {
+    if (mockDisk.has(this.uri)) throw new Error('file already exists')
+    mockDisk.set(this.uri, '')
+  }
+  open(mode?: string) {
+    const uri = this.uri
+    const data = mockDisk.get(uri) ?? ''
     let pos = 0
     return {
       readBytes: async (n: number) => {
         const chunk = Uint8Array.from(data.slice(pos, pos + n), (c) => c.charCodeAt(0))
         pos += chunk.length
         return chunk
+      },
+      /** Append mode only (all the app uses). */
+      writeBytes: async (bytes: Uint8Array) => {
+        if (mode !== FileMode.Append) throw new Error('mock: only Append writes')
+        let text = ''
+        for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192))
+        mockDisk.set(uri, (mockDisk.get(uri) ?? '') + text)
       },
       close: () => {}
     }
@@ -111,10 +127,21 @@ export class File {
     mockDisk.set(dest.uri, v)
     this.uri = dest.uri
   }
-  static async downloadFileAsync(url: string, dest: File): Promise<File> {
+  /** Serves `size(url)` bytes: 'x's, or with a Range header the asked part of '0123456789…' repeated. */
+  static async downloadFileAsync(url: string, dest: File, options?: { headers?: Record<string, string> }): Promise<File> {
+    const range = options?.headers?.Range ?? ''
     mockDownloads.urls.push(url)
-    await mockDownloads.hook(url)
-    mockDisk.set(dest.uri, 'x'.repeat(mockDownloads.size(url)))
+    mockDownloads.ranges.push(range)
+    await mockDownloads.hook(url, range)
+    const size = mockDownloads.size(url)
+    const m = /^bytes=(\d+)-(\d+)$/.exec(range)
+    if (m) {
+      const from = Number(m[1])
+      const to = Math.min(Number(m[2]), size - 1)
+      mockDisk.set(dest.uri, Array.from({ length: to - from + 1 }, (_, i) => String((from + i) % 10)).join(''))
+    } else {
+      mockDisk.set(dest.uri, 'x'.repeat(size))
+    }
     return dest
   }
 }

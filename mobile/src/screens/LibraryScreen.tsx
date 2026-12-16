@@ -225,6 +225,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
       <ActivityIndicator size="small" color={colors.pink} />
       <Text testID="download-progress" style={styles.progressText}>
         Descargando {Math.min(p.progress.done + 1, p.progress.total)} de {p.progress.total}
+        {p.progress.current !== undefined ? ` · ${Math.floor(p.progress.current * 100)}%` : ''}
         {p.progress.failed ? ` · ${p.progress.failed} con error` : ''}
       </Text>
       <Pressable onPress={p.onCancelDownloads} hitSlop={8}>
@@ -239,7 +240,9 @@ export function LibraryScreen(p: Props): React.JSX.Element {
         <MaterialCommunityIcons name="arrow-down-circle-outline" size={iconSize.md} color={colors.pink} />
         <Text style={styles.link}>
           {missing.length === visible.length
-            ? `Descargar ${missing.length === 1 ? 'la canción' : `las ${missing.length}`} para escuchar sin internet`
+            ? openName === 'book'
+              ? `Descargar ${missing.length === 1 ? 'el capítulo' : `los ${missing.length} capítulos`} para escuchar sin internet`
+              : `Descargar ${missing.length === 1 ? 'la canción' : `las ${missing.length}`} para escuchar sin internet`
             : `Descargar ${missing.length} que faltan`}
         </Text>
       </Pressable>
