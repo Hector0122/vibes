@@ -42,7 +42,7 @@ it('when the connection drops it tries that piece again with a fresh URL, and go
   fs.mockDownloads.size = () => SIZE
   let n = 0
   fs.mockDownloads.hook = async (_url, range) => {
-    if (range.startsWith(`bytes=${PIECE_BYTES}-`) && n++ < 2) throw new Error('Software caused connection abort')
+    if (range?.startsWith(`bytes=${PIECE_BYTES}-`) && n++ < 2) throw new Error('Software caused connection abort')
   }
   let urls = 0
   await downloadSong(async () => `https://r2.test/GET/big?${++urls}`, song(SIZE), undefined, noWait)
@@ -54,7 +54,7 @@ it('when the connection drops it tries that piece again with a fresh URL, and go
 it('if it keeps failing, the .part stays and the next download picks up where it stopped', async () => {
   fs.mockDownloads.size = () => SIZE
   fs.mockDownloads.hook = async (_url, range) => {
-    if (range.startsWith(`bytes=${2 * PIECE_BYTES}-`)) throw new Error('Software caused connection abort')
+    if (range?.startsWith(`bytes=${2 * PIECE_BYTES}-`)) throw new Error('Software caused connection abort')
   }
   await expect(downloadSong(async () => 'u', song(SIZE), undefined, noWait)).rejects.toThrow(
     'Se cortó la descarga de "Guerra Mundial Z". Vuelve a descargarla para seguir donde se quedó.'

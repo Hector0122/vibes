@@ -145,8 +145,10 @@ const byTitle = (a: CloudSong, b: CloudSong): number => {
 }
 
 const minutes = (songs: CloudSong[]): string => {
-  const min = Math.round(songs.reduce((t, s) => t + (s.durationSec ?? 0), 0) / 60)
-  return min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`
+  const sec = songs.reduce((t, s) => t + (s.durationSec ?? 0), 0)
+  if (!sec) return '' // no length known (chapters uploaded from the phone): don't claim "0 min"
+  const min = Math.round(sec / 60)
+  return ` · ${min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`}`
 }
 
 /** Your cloud library: songs, artists and playlists; a playlist or an artist open. */
@@ -520,8 +522,7 @@ export function LibraryScreen(p: Props): React.JSX.Element {
                 : `${p.songs.length} capítulos`
               : p.songs.length === 1
                 ? '1 canción'
-                : `${p.songs.length} canciones`}{' '}
-            ·{' '}
+                : `${p.songs.length} canciones`}
             {minutes(p.songs)}
           </Text>
           {p.keepDownloaded && (
