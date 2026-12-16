@@ -549,6 +549,14 @@ describe('with the cloud set up', () => {
     expect(UPLOADED[2]).toMatchObject({ chapter: 3, coverUrl: 'https://worker.test/v1/covers/c1.png' })
     await fireEvent.press(await screen.findByLabelText('Audiolibro: Dune'))
 
+    // "Solo descargadas" turned on in Música doesn't hide a book's chapters (nor the way to download them).
+    await fireEvent.press(screen.getByLabelText('Música'))
+    await fireEvent.press(await screen.findByLabelText('Solo descargadas'))
+    await fireEvent.press(screen.getByLabelText('Libros'))
+    await fireEvent.press(await screen.findByLabelText('Audiolibro: Dune'))
+    expect(screen.getByTestId('count')).toHaveTextContent('3 capítulos')
+    expect(screen.getByText('Descargar las 3 para escuchar sin internet')).toBeTruthy()
+
     // In the list of books: whether it's on the phone (plays right away) or only in the cloud.
     await fireEvent.press(screen.getByLabelText('Volver'))
     expect(screen.getByTestId('book-status-Dune')).toHaveTextContent('3 capítulos · en la nube')
