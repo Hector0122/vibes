@@ -8,7 +8,7 @@
 //   vibes/podcasts.json    where each podcast episode was left
 //   vibes/episodes/{id}.mp3  podcast episodes downloaded to the phone
 //   vibes/episodes.json    those episodes and their show, to list and play them offline
-import { Directory, File, Paths } from 'expo-file-system'
+import { Directory, File, FileMode, Paths } from 'expo-file-system'
 import type { CloudPlaylist, CloudSong, Podcast, PodcastEpisode } from '../../src/shared/api'
 
 /** id → sha256 of the copy on the phone (a different sha in the cloud = outdated copy). */
@@ -66,24 +66,101 @@ export function localUri(id: string): string | null {
   return f.exists ? f.uri : null
 }
 
-/** Downloads one song from its signed URL. Only a complete file takes the song's place. */
-export async function downloadSong(url: string, song: CloudSong): Promise<void> {
+/** Files bigger than this (a whole audiobook in one file) come in pieces, so a cut connection loses one piece, not all. */
+export const PIECE_BYTES = 8 * 1024 * 1024
+/** Tries per piece before giving up (the .part stays: the next download picks up there). */
+const PIECE_TRIES = 6
+/** A signed URL lasts 15 minutes: ask for a new one before it runs out. */
+const URL_MAX_AGE_MS = 10 * 60 * 1000
+const COPY_BYTES = 1024 * 1024
+
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
+
+/**
+ * Downloads one song. `getUrl` gives a fresh signed URL (asked again when one gets old or a
+ * piece fails). Only a complete file takes the song's place. A big file comes in pieces into
+ * its .part; when the connection drops it tries again from where it was, and if it still
+ * fails the .part stays, so downloading it again goes on from there instead of from zero.
+ */
+export async function downloadSong(
+  getUrl: () => Promise<string>,
+  song: CloudSong,
+  onProgress: (fraction: number) => void = () => {},
+  wait: (ms: number) => Promise<void> = sleep
+): Promise<void> {
   ensure(songsDir())
   const part = new File(songsDir(), `${song.id}.part`)
-  if (part.exists) part.delete()
-  try {
-    await File.downloadFileAsync(url, part, { idempotent: true })
-    if (song.size > 0 && part.size !== song.size) throw new Error('La descarga quedó incompleta')
-    part.moveSync(songFile(song.id), { overwrite: true })
-  } catch (e) {
+  if (song.size <= PIECE_BYTES) {
     if (part.exists) part.delete()
-    throw e
+    try {
+      await File.downloadFileAsync(await getUrl(), part, { idempotent: true })
+      if (song.size > 0 && part.size !== song.size) throw new Error('La descarga quedó incompleta')
+      part.moveSync(songFile(song.id), { overwrite: true })
+    } catch (e) {
+      if (part.exists) part.delete()
+      throw e
+    }
+    return
+  }
+
+  // A .part from an earlier try (of this same file: same size) is where it goes on from.
+  if (part.exists && part.size > song.size) part.delete()
+  if (!part.exists) part.create()
+  const piece = new File(songsDir(), `${song.id}.piece`)
+  let url = ''
+  let urlAt = 0
+  let tries = 0
+  onProgress(part.size / song.size)
+  while (part.size < song.size) {
+    const from = part.size
+    const to = Math.min(from + PIECE_BYTES, song.size) - 1
+    try {
+      if (!url || Date.now() - urlAt > URL_MAX_AGE_MS) {
+        url = await getUrl()
+        urlAt = Date.now()
+      }
+      await File.downloadFileAsync(url, piece, { idempotent: true, headers: { Range: `bytes=${from}-${to}` } })
+      if (piece.size !== to - from + 1) throw new Error('La descarga quedó incompleta')
+      await append(part, piece)
+      tries = 0
+      onProgress(part.size / song.size)
+    } catch {
+      // A piece half-written into the .part (very rare) would shift the rest: start over.
+      if (part.size !== from) {
+        part.delete()
+        part.create()
+      }
+      if (++tries >= PIECE_TRIES) {
+        throw new Error(`Se cortó la descarga de "${song.title}". Vuelve a descargarla para seguir donde se quedó.`)
+      }
+      url = '' // maybe it expired: a new one
+      await wait(Math.min(2000 * 2 ** (tries - 1), 30_000))
+    } finally {
+      if (piece.exists) piece.delete()
+    }
+  }
+  if (part.size !== song.size) throw new Error('La descarga quedó incompleta')
+  part.moveSync(songFile(song.id), { overwrite: true })
+}
+
+/** Adds `piece` to the end of `part`, a megabyte at a time (never the whole piece in memory twice). */
+async function append(part: File, piece: File): Promise<void> {
+  const out = part.open(FileMode.Append)
+  const src = piece.open(FileMode.ReadOnly)
+  try {
+    for (;;) {
+      const bytes = await src.readBytes(COPY_BYTES)
+      if (bytes.length === 0) break
+      await out.writeBytes(bytes)
+    }
+  } finally {
+    src.close()
+    out.close()
   }
 }
 
 export function deleteSong(id: string): void {
-  const f = songFile(id)
-  if (f.exists) f.delete()
+  for (const f of [songFile(id), new File(songsDir(), `${id}.part`)]) if (f.exists) f.delete()
 }
 
 /** Bytes free on the phone, or null if it can't be read. */

@@ -10,6 +10,8 @@ export interface DownloadProgress {
   done: number
   total: number
   failed: number
+  /** 0–1 of the one downloading now, when it's big enough to come in pieces (an audiobook). */
+  current?: number
 }
 
 export interface Offline {
@@ -72,13 +74,18 @@ export function useOffline(cloud: Cloud | null): Offline {
         try {
           const c = cloudRef.current
           if (!c) throw new Error('Configura la nube primero')
-          await store.downloadSong(await c.streamUrl(song.id), song)
+          const big = song.size > store.PIECE_BYTES
+          await store.downloadSong(
+            () => c.streamUrl(song.id),
+            song,
+            big ? (f) => setProgress((p) => p && { ...p, current: f }) : undefined
+          )
           await commit({ ...index.current, [song.id]: song.sha256 })
           void getLyrics(song).catch(() => {}) // so the lyrics are there without internet too
-          setProgress((p) => p && { ...p, done: p.done + 1 })
+          setProgress((p) => p && { ...p, done: p.done + 1, current: undefined })
         } catch (e) {
           setError((e as Error).message)
-          setProgress((p) => p && { ...p, done: p.done + 1, failed: p.failed + 1 })
+          setProgress((p) => p && { ...p, done: p.done + 1, failed: p.failed + 1, current: undefined })
           // No connection: stop instead of failing the whole list one by one.
           if ((e as { status?: number }).status === 0) break
         }
