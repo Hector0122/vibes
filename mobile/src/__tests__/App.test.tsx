@@ -555,7 +555,7 @@ describe('with the cloud set up', () => {
     await fireEvent.press(screen.getByLabelText('Libros'))
     await fireEvent.press(await screen.findByLabelText('Audiolibro: Dune'))
     expect(screen.getByTestId('count')).toHaveTextContent('3 capítulos')
-    expect(screen.getByText('Descargar las 3 para escuchar sin internet')).toBeTruthy()
+    expect(screen.getByText('Descargar los 3 capítulos para escuchar sin internet')).toBeTruthy()
 
     // In the list of books: whether it's on the phone (plays right away) or only in the cloud.
     await fireEvent.press(screen.getByLabelText('Volver'))
