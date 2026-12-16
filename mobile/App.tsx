@@ -241,7 +241,9 @@ export default function App(): React.JSX.Element {
         : book
           ? chaptersOf(songs, book)
           : music
-    return offline || onlyDownloaded ? base.filter((s) => localUri(s.id)) : base
+    // "Solo descargadas" is Música's switch: an open book always shows all its chapters
+    // (Libros has no such switch, so it would hide them and the button to download them).
+    return offline || (onlyDownloaded && !book) ? base.filter((s) => localUri(s.id)) : base
   }, [selected, artist, book, byId, songs, music, offline, onlyDownloaded, localUri])
   // Offline, only what's on the phone counts.
   const available = useMemo(
