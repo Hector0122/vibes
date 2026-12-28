@@ -6,6 +6,11 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'fs'
 import { join } from 'path'
 
 export const HIDDEN_FLAG = '--hidden'
+/** `vibes --hidden --play` (a desktop button): ▶/⏸ like the tray's, without showing the window. */
+export const PLAY_FLAG = '--play'
+
+/** What opening Vibes again does to the one already running. */
+export const secondLaunch = (argv: string[]): 'toggle' | 'show' => (argv.includes(PLAY_FLAG) ? 'toggle' : 'show')
 
 export function autostartFile(configHome: string): string {
   return join(configHome, 'autostart', 'vibes.desktop')

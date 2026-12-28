@@ -7,7 +7,8 @@
 //   ahora" with synced lyrics → preview a recommendation without adding it →
 //   radio when the list ends → playlists (create, + menu, drag & drop, reorder,
 //   remove) → shuffle → upload without cloud settings shows the error →
-//   delete a song → restart keeps the library, playlists and switches.
+//   delete a song → restart keeps the library, playlists and switches →
+//   `--hidden --play` with Vibes closed and open plays / pauses without the window.
 // Deezer, LRCLIB, the cover image and YouTube's audio stream are a local fake server.
 // Run with: pnpm test:e2e   (needs a display; CI wraps it in xvfb-run)
 // VIBES_APP_BIN=dist/linux-unpacked/vibes runs the same flow on the packaged app.
@@ -71,6 +72,8 @@ const env = {
 interface App {
   proc: ChildProcess
   eval: <T>(expr: string) => Promise<T>
+  /** The same in the main process, where `require` works too (needs `--inspect=0`). */
+  evalMain: <T>(expr: string) => Promise<T>
 }
 
 /** Kills the app and waits until it has really exited (it keeps writing to its data folder until then). */
@@ -83,10 +86,10 @@ async function stop(app: App): Promise<void> {
   await exited
 }
 
-async function launch(): Promise<App> {
-  const proc = spawn(cmd, [...baseArgs, '--remote-debugging-port=0', '--no-sandbox'], { env, stdio: ['ignore', 'ignore', 'pipe'] })
+async function launch(...args: string[]): Promise<App> {
+  const proc = spawn(cmd, [...baseArgs, '--remote-debugging-port=0', '--no-sandbox', ...args], { env, stdio: ['ignore', 'ignore', 'pipe'] })
+  let err = ''
   const port = await new Promise<string>((resolve, reject) => {
-    let err = ''
     proc.stderr!.on('data', (d) => {
       err += d
       const m = /DevTools listening on ws:\/\/[^:]+:(\d+)/.exec(err)
@@ -101,6 +104,16 @@ async function launch(): Promise<App> {
     wsUrl = targets.find((t) => t.type === 'page' && t.url.includes('index.html'))?.webSocketDebuggerUrl ?? ''
     if (!wsUrl) await sleep(100)
   }
+  const mainUrl = /Debugger listening on (ws:\S+)/.exec(err)?.[1]
+  return {
+    proc,
+    eval: await evaluator(wsUrl),
+    evalMain: mainUrl ? await evaluator(mainUrl) : () => Promise.reject(new Error('launched without --inspect=0'))
+  }
+}
+
+/** Runs expressions in the page (or process) behind a DevTools WebSocket. */
+async function evaluator(wsUrl: string): Promise<App['eval']> {
   const ws = new WebSocket(wsUrl)
   await new Promise((r) => ws.addEventListener('open', r, { once: true }))
   let id = 0
@@ -110,14 +123,13 @@ async function launch(): Promise<App> {
     pending.get(msg.id)?.(msg)
     pending.delete(msg.id)
   })
-  const evaluate = async <T>(expression: string): Promise<T> => {
+  return async <T>(expression: string): Promise<T> => {
     const msgId = ++id
-    ws.send(JSON.stringify({ id: msgId, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }))
+    ws.send(JSON.stringify({ id: msgId, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true, includeCommandLineAPI: true } }))
     const res = (await new Promise((r) => pending.set(msgId, r))) as { result: { result: { value: T }; exceptionDetails?: { text: string } } }
     if (res.result.exceptionDetails) throw new Error(`${expression}: ${JSON.stringify(res.result.exceptionDetails)}`)
     return res.result.result.value
   }
-  return { proc, eval: evaluate }
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
@@ -399,6 +411,51 @@ async function run(): Promise<void> {
     console.log('✓ restart remembers shuffle')
     await waitFor(app, `[...document.querySelectorAll('[data-testid=playlist-link]')].some((l) => l.textContent.includes('Para manejar') && l.textContent.endsWith('1'))`, 'playlist after restart')
     console.log('✓ restart keeps the playlist')
+  } finally {
+    await stop(app)
+  }
+
+  const visible = `require('electron').BrowserWindow.getAllWindows()[0].isVisible()`
+  /** Opens Vibes again while it runs, and waits for that second launch to end. */
+  const again = (...args: string[]): void =>
+    void execFileSync(cmd, [...baseArgs, '--no-sandbox', ...args], { env, stdio: 'ignore', timeout: 20_000 })
+
+  // 9. The desktop button: `vibes --hidden --play`, with Vibes closed and then already open.
+  await sleep(500)
+  app = await launch('--hidden', '--play', '--inspect=0')
+  try {
+    await waitFor(app, `(${audio}).t > 0 && !(${audio}).paused`, 'music started from closed')
+    await app.eval(slow)
+    assert.equal(await app.evalMain<boolean>(visible), false, 'started without showing the window')
+    console.log('✓ --play with Vibes closed starts the music, window hidden')
+
+    again('--hidden', '--play')
+    await waitFor(app, `(${audio}).paused`, 'second launch pauses')
+    const song = await app.eval<string>(nowPlaying)
+    again('--hidden', '--play')
+    await waitFor(app, `!(${audio}).paused`, 'third launch goes on')
+    assert.equal(await app.eval<string>(nowPlaying), song, 'the same song goes on')
+    assert.equal(await app.evalMain<boolean>(visible), false, 'still without the window')
+    console.log('✓ --play with Vibes open pauses and goes on, window hidden')
+    again()
+    for (let i = 0; i < 50 && !(await app.evalMain<boolean>(visible)); i++) await sleep(100)
+    assert.equal(await app.evalMain<boolean>(visible), true, 'opening it normally shows the window')
+    assert.ok(!(await app.eval<boolean>(`(${audio}).paused`)), 'and leaves the music alone')
+    console.log('✓ opening Vibes again without --play shows the window')
+  } finally {
+    await stop(app)
+  }
+
+  // 10. In the bar since login with nothing played yet: --play starts something.
+  await sleep(500)
+  app = await launch('--hidden', '--inspect=0')
+  try {
+    await waitFor(app, `document.querySelectorAll('[data-testid=song]').length === 3`, 'library, hidden')
+    assert.equal(await app.eval<string>(nowPlaying), 'Nada sonando')
+    again('--hidden', '--play')
+    await waitFor(app, `(${audio}).t > 0 && !(${audio}).paused`, 'music started from the bar')
+    assert.equal(await app.evalMain<boolean>(visible), false)
+    console.log('✓ --play in the bar with nothing played starts the music')
   } finally {
     await stop(app)
   }
