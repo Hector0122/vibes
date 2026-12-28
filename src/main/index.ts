@@ -35,7 +35,7 @@ import {
 } from './tasks'
 import { findOnYoutube, radioFor, recommend, searchYoutube, streamResolver } from './youtube'
 import { keepLang } from '../shared/lang'
-import { autostartFirstRun, HIDDEN_FLAG, isAutostartOn, setAutostart } from './autostart'
+import { autostartFirstRun, HIDDEN_FLAG, isAutostartOn, PLAY_FLAG, secondLaunch, setAutostart } from './autostart'
 import { trayMenu, trayTooltip, type PlayerCommand, type PlayerState } from './tray'
 import trayIconPath from '../../build/icon.png?asset'
 
@@ -65,9 +65,12 @@ function single<T>(fn: () => Promise<T>): () => Promise<T> {
 }
 
 async function main(): Promise<void> {
-  // One Vibes: opening it again (or the autostart one) shows the window that's there.
+  // One Vibes: opening it again (or the autostart one) shows the window that's there,
+  // or with --play, plays / pauses it where it is.
   if (!app.requestSingleInstanceLock()) return app.quit()
-  app.on('second-instance', () => showWindow())
+  app.on('second-instance', (_e, argv) =>
+    secondLaunch(argv) === 'toggle' ? win?.webContents.send('player-command', 'toggle' satisfies PlayerCommand) : showWindow()
+  )
   app.on('before-quit', () => (quitting = true))
   await app.whenReady()
   const userData = app.getPath('userData')
@@ -233,7 +236,8 @@ async function main(): Promise<void> {
       )
     await installUpdate(offer, { tmpDir: tmpdir(), fetch, run }, (p) => send('update-progress', p))
     // The new files are in /opt/Vibes now: start them.
-    app.relaunch()
+    // (Without --play: updating shouldn't start the music.)
+    app.relaunch({ args: process.argv.slice(1).filter((a) => a !== PLAY_FLAG) })
     app.exit(0)
   })
 
@@ -343,8 +347,10 @@ async function main(): Promise<void> {
     if (/^https:\/\//.test(url)) shell.openExternal(url)
     return { action: 'deny' }
   })
-  if (process.env.ELECTRON_RENDERER_URL) await win.loadURL(process.env.ELECTRON_RENDERER_URL)
-  else await win.loadFile(join(__dirname, '../renderer/index.html'))
+  // Started with --play: the page starts the music itself, once it has the songs.
+  const hash = process.argv.includes(PLAY_FLAG) ? 'play' : ''
+  if (process.env.ELECTRON_RENDERER_URL) await win.loadURL(`${process.env.ELECTRON_RENDERER_URL}#${hash}`)
+  else await win.loadFile(join(__dirname, '../renderer/index.html'), { hash })
 
   // In the background: real covers for songs added from YouTube earlier.
   enrichYoutubeSongs(ctx).catch(() => {})

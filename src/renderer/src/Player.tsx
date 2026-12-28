@@ -15,7 +15,7 @@ import {
   VolumeIcon
 } from './icons'
 import { NowPlaying } from './NowPlaying'
-import { isListened, pickNext, pickPrev, remember } from '../../shared/queue'
+import { isListened, pickNext, pickPrev, remember, toggleAction } from '../../shared/queue'
 
 const fmt = (sec: number): string =>
   Number.isFinite(sec) ? `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}` : '0:00'
@@ -47,7 +47,7 @@ interface Props {
   onRadio: (on: boolean) => void
   /** The queue ran out while the radio is on: the app brings songs like this one. */
   onQueueEnd: (last: SongRef) => void
-  /** ▶ in the tray icon with nothing picked yet: the app starts something. */
+  /** ▶ in the tray icon (or `vibes --play`) with nothing picked yet: the app starts something. */
   onTrayStart: () => void
 }
 
@@ -195,17 +195,19 @@ export function Player({
     navigator.mediaSession.setActionHandler('previoustrack', prev)
   })
 
-  const toggle = (): void => {
+  /** `start`: what to do with nothing chosen yet; by default the list (random if shuffle is on). */
+  const toggle = (start: () => void = () => next()): void => {
     const el = audio.current
     if (!el) return
-    if (!song) return next() // nothing chosen yet: start the list (random if shuffle is on)
-    if (el.paused) el.play().catch(() => setPlaying(false))
+    const action = toggleAction(!!song, el.paused)
+    if (action === 'start') start()
+    else if (action === 'resume') el.play().catch(() => setPlaying(false))
     else el.pause()
   }
 
   // The tray icon's buttons (the window may be hidden), and what it should show.
-  const commands = useRef({ toggle, next: () => next(), prev })
-  commands.current = { toggle: () => (song ? toggle() : onTrayStart()), next: () => next(), prev }
+  const commands = useRef({ toggle: () => toggle(onTrayStart), next: () => next(), prev })
+  commands.current = { toggle: () => toggle(onTrayStart), next: () => next(), prev }
   useEffect(() => window.api.onPlayerCommand((c) => commands.current[c]()), [])
   useEffect(() => {
     window.api.playerState({ playing, title: song ? `${song.title} — ${song.artists}` : null })
@@ -320,7 +322,7 @@ export function Player({
           <button
             className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black shadow-lg transition hover:scale-105 active:scale-95"
             aria-label={playing ? 'Pausar' : 'Reproducir'}
-            onClick={toggle}
+            onClick={() => toggle()}
           >
             {playing ? <PauseIcon className="h-5 w-5" /> : <PlayIcon className="ml-0.5 h-5 w-5" />}
           </button>
