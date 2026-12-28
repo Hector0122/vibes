@@ -102,3 +102,7 @@ export function mixIn<T extends { id: string }>(mine: T[], extra: T[], every = 3
   })
   return [...out, ...add]
 }
+
+/** What ▶/⏸ does: start something (nothing picked yet), go on with the song, or pause it. */
+export const toggleAction = (hasSong: boolean, paused: boolean): 'start' | 'resume' | 'pause' =>
+  !hasSong ? 'start' : paused ? 'resume' : 'pause'
