@@ -44,6 +44,8 @@ una versión, no en cada push ni en los PR: corre las pruebas localmente antes (
   Cerrar la ventana la esconde y la música sigue. ▶ sin nada puesto pone tu música al azar y, con
   internet, va intercalando recomendadas (una cada 3 tuyas). Instalada, **abre sola al iniciar sesión**,
   solo con el ícono (se quita en el menú del ícono: *Abrir al iniciar sesión*).
+- **Botón de escritorio**: `/opt/Vibes/vibes --hidden --play` pone música o la pausa sin mostrar la ventana,
+  con Vibes abierta o cerrada.
 - **Reproduciendo ahora**: clic en la canción del reproductor → portada grande y **letra sincronizada**
   (LRCLIB; se guarda en disco).
 - **Herramientas**: importar de eSound (solo con la biblioteca vacía), descargar faltantes, subir a la nube.

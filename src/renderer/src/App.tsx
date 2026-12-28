@@ -53,6 +53,8 @@ interface QueueSource {
 export default function App(): React.JSX.Element {
   const [songs, setSongs] = useState<LocalSong[]>([])
   const [loaded, setLoaded] = useState(false)
+  // Asked to play before the songs were here (`vibes --play` with Vibes closed).
+  const [startPending, setStartPending] = useState(() => location.hash === '#play')
   const [query, setQuery] = useState('')
   const [onlySaved, setOnlySaved] = useState(false)
   const [currentId, setCurrentId] = useState<string | null>(null)
@@ -186,6 +188,7 @@ export default function App(): React.JSX.Element {
    * (they stream from YouTube) are mixed in when they arrive, one every 3 of yours.
    */
   const trayStart = (): void => {
+    if (!loaded) return setStartPending(true)
     const mine = shuffled(songs.filter((s) => s.file))
     if (!mine.length) return
     const label = 'Tu música al azar'
@@ -221,6 +224,13 @@ export default function App(): React.JSX.Element {
         (!q || s.title.toLowerCase().includes(q) || s.artists.toLowerCase().includes(q))
     )
   }, [songs, query, onlySaved])
+
+  useEffect(() => {
+    if (!loaded || !startPending) return
+    setStartPending(false)
+    location.hash = '' // a reload doesn't start it again
+    trayStart()
+  }, [loaded, startPending]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const playable = visible.filter((s) => s.file)
   const openPlaylist = view.startsWith('playlist:') ? playlists.find((p) => `playlist:${p.id}` === view) ?? null : null

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isListened, mixIn, pickNext, pickPrev, remember, shuffled } from '../queue'
+import { isListened, mixIn, pickNext, pickPrev, remember, shuffled, toggleAction } from '../queue'
 
 const Q = ['a', 'b', 'c', 'd', 'e']
 
@@ -163,5 +163,13 @@ describe('the tray mix', () => {
     expect(ids(out).split(' ').sort()).toEqual(['a', 'b', 'c', 'd'])
     expect(ids(out)).not.toBe('a b c d')
     expect(ids(list)).toBe('a b c d')
+  })
+})
+
+describe('toggleAction (▶/⏸, the tray and --play)', () => {
+  it('starts something with nothing picked, goes on when paused, pauses when playing', () => {
+    expect(toggleAction(false, true)).toBe('start')
+    expect(toggleAction(true, true)).toBe('resume')
+    expect(toggleAction(true, false)).toBe('pause')
   })
 })

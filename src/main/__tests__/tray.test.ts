@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, existsSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { describe, expect, it, vi } from 'vitest'
-import { autostartEntry, autostartFile, autostartFirstRun, isAutostartOn, setAutostart } from '../autostart'
+import { autostartEntry, autostartFile, autostartFirstRun, isAutostartOn, secondLaunch, setAutostart } from '../autostart'
 import { trayMenu, trayTooltip, type TrayActions } from '../tray'
 
 describe('tray menu', () => {
@@ -48,6 +48,19 @@ describe('tray menu', () => {
     expect(items.find((i) => i.type === 'checkbox')).toMatchObject({ label: 'Abrir al iniciar sesión', checked: true })
     click(items, 'Abrir al iniciar sesión')
     expect(set).toHaveBeenCalledWith(false)
+  })
+})
+
+describe('opening Vibes again', () => {
+  it('--play plays / pauses, wherever Chromium leaves it among its own flags', () => {
+    expect(secondLaunch(['/opt/Vibes/vibes', '--hidden', '--play'])).toBe('toggle')
+    expect(secondLaunch(['/opt/Vibes/vibes', '--play', '--allow-file-access-from-files', '--hidden'])).toBe('toggle')
+  })
+
+  it('anything else shows the window', () => {
+    expect(secondLaunch(['/opt/Vibes/vibes'])).toBe('show')
+    expect(secondLaunch(['/opt/Vibes/vibes', '--hidden'])).toBe('show')
+    expect(secondLaunch(['/opt/Vibes/vibes', '--playlist'])).toBe('show')
   })
 })
 
