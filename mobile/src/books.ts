@@ -32,6 +32,18 @@ export function groupBooks(songs: CloudSong[], isDownloaded: (s: CloudSong) => b
 export const chaptersOf = (songs: CloudSong[], book: string): CloudSong[] =>
   songs.filter((s) => s.book === book).sort((a, b) => (a.chapter ?? 0) - (b.chapter ?? 0))
 
+/** How far into the whole book (0–1) is second `time` of chapter `id`: by length, or by chapters when a length is unknown. */
+export function bookFraction(chapters: CloudSong[], id: string, time: number, duration: number): number {
+  const i = chapters.findIndex((c) => c.id === id)
+  if (i < 0) return 0
+  const lengths = chapters.map((c) => (c.id === id && duration > 0 ? duration : c.durationSec) ?? 0)
+  const sum = (list: number[]): number => list.reduce((a, b) => a + b, 0)
+  const f = lengths.every((l) => l > 0)
+    ? (sum(lengths.slice(0, i)) + Math.min(time, lengths[i])) / sum(lengths)
+    : (i + (duration > 0 ? Math.min(1, time / duration) : 0)) / chapters.length
+  return Math.min(1, Math.max(0, f))
+}
+
 const ID_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 /** 11 characters, like the songs' YouTube ids (the cloud only takes that shape). */
 export const newId = (): string =>

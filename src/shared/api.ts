@@ -411,3 +411,53 @@ export function validatePodcast(p: unknown): string | null {
   if (x.image != null && (typeof x.image !== 'string' || x.image.length > 1000)) return 'Invalid image'
   return null
 }
+
+// Time spent on audiobooks and podcasts, counted on the phone per title and day. The Worker
+// hands it to Veya (the user's catalog), which moves the title along and notes it in Vital.
+// `seconds` is that day's total, not an increment: sending the same one twice changes nothing.
+
+export const MAX_LISTENS_PER_POST = 100
+
+export interface Listen {
+  kind: 'book' | 'podcast'
+  /** The book's name, or the show's id in Apple's directory. */
+  id: string
+  title: string
+  /** '' when unknown (most uploaded books carry only their name). */
+  author: string
+  /** YYYY-MM-DD, the day where the phone is. */
+  day: string
+  seconds: number
+  /** 0–1: how far into the book, or into the episode. */
+  fraction: number
+  /** The chapter (when the book has several) or the episode. */
+  chapter: string
+  /** Heard to the end (books only: a show goes on). */
+  finished: boolean
+  /** The last moment it was playing that day (ms). */
+  at: number
+}
+
+export interface PostListensRequest {
+  listens: Listen[]
+}
+
+export function validateListens(body: unknown): string | null {
+  const list = (body as { listens?: unknown } | null)?.listens
+  if (!Array.isArray(list) || list.length === 0 || list.length > MAX_LISTENS_PER_POST) return 'Invalid listens'
+  const text = (v: unknown, max: number): boolean => typeof v === 'string' && v.length <= max
+  for (const x of list as Record<string, unknown>[]) {
+    if (!x || (x.kind !== 'book' && x.kind !== 'podcast')) return 'Invalid kind'
+    if (!text(x.id, 300) || !(x.id as string).trim()) return 'Invalid id'
+    if (x.kind === 'podcast' && !PODCAST_ID_RE.test(x.id as string)) return 'Invalid id'
+    if (!text(x.title, 300) || !(x.title as string).trim()) return 'Invalid title'
+    if (!text(x.author, 500)) return 'Invalid author'
+    if (typeof x.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x.day)) return 'Invalid day'
+    if (!Number.isSafeInteger(x.seconds) || (x.seconds as number) < 0 || (x.seconds as number) > 86_400) return 'Invalid seconds'
+    if (typeof x.fraction !== 'number' || !(x.fraction >= 0 && x.fraction <= 1)) return 'Invalid fraction'
+    if (!text(x.chapter, 1000)) return 'Invalid chapter'
+    if (typeof x.finished !== 'boolean') return 'Invalid finished'
+    if (!Number.isSafeInteger(x.at) || (x.at as number) <= 0) return 'Invalid at'
+  }
+  return null
+}

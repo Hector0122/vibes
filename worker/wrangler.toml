@@ -16,6 +16,13 @@ database_name = "vibes"
 database_id = "ecc5b4e3-829a-4fee-8e85-9b2de2760a85"
 migrations_dir = "migrations"
 
+# What you listen to (audiobooks, podcasts) goes to Veya, and Veya notes it in Vital. Service
+# binding: no keys. Veya must be deployed first with its `Avances` class taking 'vibes'.
+[[services]]
+binding = "VEYA"
+service = "veya"
+entrypoint = "Avances"
+
 # Secrets (wrangler secret put <NAME>), never in this file:
 #   API_TOKEN             your personal bearer token
 #   R2_ACCOUNT_ID         Cloudflare account id (for the S3 endpoint)

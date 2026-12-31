@@ -93,6 +93,9 @@ una versión, no en cada push ni en los PR: corre las pruebas localmente antes (
   pestaña muestra *Descargados*; ✓ lo quita. **Solos**: al abrir la app con Wi-Fi, de cada podcast que
   sigues se bajan sus **2 episodios más nuevos que no has escuchado**; los que terminas o dejan de ser de
   los 2 más nuevos se borran (si no vas a la mitad). Los que bajas a mano no se borran solos.
+- **Lo que escuchas llega solo**: los audiolibros a Veya y a tu día en Vital, los podcasts a Vital. El celular cuenta cuánto escuchas por
+  título y día (la música no). Se manda al pausar, al terminar y cada 5 minutos; sin internet espera y llega
+  después, sin contarse doble. Si Veya no sabe qué libro es, te lo pregunta allá una sola vez.
 - Al abrir revisa las releases de este repo: si hay una versión más nueva te ofrece descargar su APK.
 - Para desarrollo: `cd mobile && pnpm install && pnpm start` y escanea el QR con **Expo Go**.
 

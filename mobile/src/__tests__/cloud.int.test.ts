@@ -1,7 +1,7 @@
 // The phone's cloud client against the real Worker app (real migration SQL on
 // SQLite, in-memory R2) — the same fakes the Worker's own tests use.
 // Runs with the root Vitest (`pnpm test` at the repo root), not Jest.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createApp } from '../../../worker/src/app'
 import { createFakeD1, fakePresign, FakeR2, TOKEN } from '../../../worker/test/fakes'
 import type { Env } from '../../../worker/src/env'
@@ -45,6 +45,13 @@ describe('mobile cloud client', () => {
     const songs = await cloud.listSongs()
     expect(songs.map((s) => s.id)).toEqual(['aaaaaaaaaaa'])
     expect(songs[0]).toMatchObject({ artists: 'Caifanes', durationSec: 286, size: 4 })
+  })
+
+  it('sends what was listened to; fails while Veya is away, so it is kept', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const cloud = createCloud({ url: 'https://w.test', token: TOKEN, fetch: await worker() })
+    const listen = { kind: 'book' as const, id: 'Dracula', title: 'Dracula', author: 'Stoker', day: '2026-12-30', seconds: 90, fraction: 0.1, chapter: '', finished: false, at: 1 }
+    await expect(cloud.sendListens([listen])).rejects.toMatchObject({ status: 502 })
   })
 
   it('reads the playlists the desktop sent', async () => {
