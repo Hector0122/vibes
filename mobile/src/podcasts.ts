@@ -6,7 +6,12 @@ import type { CloudSong, PodcastEpisode, Podcast } from '../../src/shared/api'
 import type { EpisodePositions } from './offline'
 
 /** An episode, ready for the player: `episodeUrl` is where its audio is. */
-export type EpisodeSong = CloudSong & { episodeUrl: string; podcastId: string }
+export type EpisodeSong = CloudSong & {
+  episodeUrl: string
+  podcastId: string
+  /** The show itself, for Veya (missing in what an older version saved). */
+  show?: Podcast
+}
 
 export const isEpisode = (s: CloudSong | null | undefined): s is EpisodeSong =>
   !!s && typeof (s as Partial<EpisodeSong>).episodeUrl === 'string'
@@ -34,7 +39,8 @@ export function episodeSong(ep: PodcastEpisode, show: Podcast): EpisodeSong {
     sha256: '',
     updatedAt: ep.publishedAt ?? 0,
     episodeUrl: ep.url,
-    podcastId: show.id
+    podcastId: show.id,
+    show: { id: show.id, title: show.title, author: show.author, image: show.image }
   }
 }
 

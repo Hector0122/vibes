@@ -29,6 +29,7 @@ import {
 import { onWifi } from './src/network'
 import { syncAutoEpisodes } from './src/podcastSync'
 import { flushPlays } from './src/plays'
+import { flushListens } from './src/listens'
 import { HomeScreen } from './src/screens/HomeScreen'
 import {
   groupArtists,
@@ -142,7 +143,9 @@ export default function App(): React.JSX.Element {
       setPlaylists(lists)
       setRequests(marked)
       setOffline(false)
-      void flushPlays().catch(() => {}) // what was listened to offline
+      // What was listened to offline.
+      void flushPlays().catch(() => {})
+      void flushListens().catch(() => {})
       void saveSnapshot({ songs: list, playlists: lists, savedAt: Date.now() }).catch(() => {})
     } catch (e) {
       if (e instanceof CloudError && e.status === 0) setOffline(true)

@@ -15,6 +15,7 @@ import {
   type ListRequestsResponse,
   type ListSongsResponse,
   type PlaylistOp,
+  type Listen,
   type Play,
   type RecommendationsResponse,
   type SearchHit,
@@ -52,6 +53,8 @@ export interface Cloud {
   editPlaylists(ops: PlaylistOp[]): Promise<CloudPlaylist[]>
   /** Plays counted here, for the computer's counts. */
   sendPlays(plays: Play[]): Promise<void>
+  /** Audiobooks and podcasts listened to, for Veya. */
+  sendListens(listens: Listen[]): Promise<void>
   /** A signed R2 URL, valid for 15 minutes. */
   streamUrl(id: string): Promise<string>
   /** Starts uploading a file (an audiobook chapter): where to PUT it, or null if the cloud has it. */
@@ -168,6 +171,7 @@ export function createCloud(opts: {
     editPlaylists: (ops) =>
       call<ListPlaylistsResponse>('/playlists/ops', 'POST', { ops }).then((r) => r.playlists),
     sendPlays: (plays) => call<unknown>('/plays', 'POST', { plays }).then(() => undefined),
+    sendListens: (listens) => call<unknown>('/listens', 'POST', { listens }).then(() => undefined),
     streamUrl: (id) =>
       call<StreamResponse>(`/songs/${encodeURIComponent(id)}/stream`).then((r) => r.url),
     beginUpload: (id, req) =>
