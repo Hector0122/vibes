@@ -20,6 +20,7 @@ import {
   validatePlaylists,
   validatePlays,
   validatePodcast,
+  validateListens,
   PODCAST_ID_RE,
   MAX_PODCAST_SUBSCRIPTIONS,
   type ListPodcastSubscriptionsResponse,
@@ -33,6 +34,7 @@ import {
   type ListPlaysResponse,
   type ListDeletionsResponse,
   type PostPlaysRequest,
+  type PostListensRequest,
   type PutPlaylistsRequest,
   type CloudSong,
   type ListRequestsResponse,
@@ -51,7 +53,7 @@ import {
   type UploadCoverResponse
 } from '../../src/shared/api'
 import { isAuthorized } from './auth'
-import type { Env } from './env'
+import type { Avance, Env } from './env'
 import type { Presigner } from './presign'
 import { DeezerError, searchDeezer } from './deezer'
 
@@ -117,6 +119,13 @@ const fail = (status: number, error: string): never => {
 }
 
 export const audioKey = (id: string): string => `songs/${id}.m4a`
+
+/** Veya's id for it: the show's own, or a fingerprint of the book's name (books have no id here). */
+async function listenRef(kind: 'book' | 'podcast', id: string): Promise<string> {
+  if (kind === 'podcast') return `podcast-${id}`
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id)))
+  return `libro-${[...hash.slice(0, 16)].map((b) => b.toString(16).padStart(2, '0')).join('')}`
+}
 
 async function readJson<T>(request: Request): Promise<T> {
   try {
@@ -543,6 +552,42 @@ export function createApp(presign: Presigner, opts: AppOptions = {}): App {
     return listPodcastSubs(env)
   }
 
+  // ── Audiobooks and podcasts listened to → Veya (and from there, Vital) ──
+
+  /**
+   * Nothing is kept here: the phone holds each day's total until this answers OK, so with
+   * Veya down it just comes again later (a repeat changes nothing there).
+   */
+  async function passListens(env: Env, request: Request): Promise<{ ok: true }> {
+    const body = await readJson<PostListensRequest>(request)
+    const invalid = validateListens(body)
+    if (invalid) fail(400, invalid)
+    const avances = await Promise.all(
+      body.listens.map(
+        async (l): Promise<Avance> => ({
+          tipo: l.kind,
+          ref: await listenRef(l.kind, l.id),
+          titulo: l.title,
+          autor: l.author,
+          fecha: l.day,
+          segundos: l.seconds,
+          fraccion: l.fraction,
+          capitulo: l.chapter,
+          terminado: l.finished,
+          leido: l.at
+        })
+      )
+    )
+    try {
+      if (!env.VEYA) throw new Error('no VEYA binding')
+      await env.VEYA.dejar('vibes', avances)
+    } catch (e) {
+      console.error('veya:', String(e).slice(0, 200))
+      fail(502, 'Veya no contestó')
+    }
+    return { ok: true }
+  }
+
   async function route(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
     if (!url.pathname.startsWith(API_PREFIX + '/')) fail(404, 'Not found')
@@ -560,6 +605,7 @@ export function createApp(presign: Presigner, opts: AppOptions = {}): App {
     if (path === '/plays' && method === 'POST') return json(await addPlays(env, request))
     if (path === '/plays' && method === 'GET') return json(await listPlays(env))
     if (path === '/plays/ack' && method === 'POST') return json(await ackPlays(env, request))
+    if (path === '/listens' && method === 'POST') return json(await passListens(env, request))
     if (path === '/covers' && method === 'POST') return json(await uploadCover(env, request, url))
     if (path === '/deletions' && method === 'GET') return json(await listDeletions(env))
     if (path === '/deletions/ack' && method === 'POST') return json(await ackDeletions(env, request))

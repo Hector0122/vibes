@@ -18,9 +18,12 @@ Configuración: ver el [README principal](../README.md#tu-nube-una-sola-vez).
 | GET | `/v1/podcasts/subscriptions` | Tus podcasts suscritos |
 | PUT | `/v1/podcasts/subscriptions/{id}` | Suscribirse (cuerpo: `title`, `author`, `image`) |
 | DELETE | `/v1/podcasts/subscriptions/{id}` | Quitar la suscripción |
+| POST | `/v1/listens` | Tiempo escuchado de audiolibros y podcasts por día: lo pasa a Veya (binding `VEYA`) y no guarda nada; `502` si Veya no contestó, y el celular lo vuelve a mandar |
 
 El Worker solo guarda tus suscripciones a podcasts. La búsqueda y los episodios los pide el celular
 directo al directorio de Apple Podcasts (gratis, sin cuenta): Apple rechaza las llamadas que salen de
 Cloudflare. El audio tampoco pasa por el Worker: suena directo del servidor de cada podcast.
+
+Antes de desplegar, el Worker `veya` ya debe estar desplegado con su clase `Avances` aceptando `vibes`.
 
 `pnpm test` corre la API con el SQL real de `migrations/` sobre SQLite y un R2 en memoria.

@@ -22,6 +22,7 @@ import { episodeIdOf, isEpisode, type EpisodeSong } from './podcasts'
 import type { Cloud } from './cloud'
 import * as store from './offline'
 import { recordPlay, setPlaysCloud } from './plays'
+import { setListensCloud, stopListen, trackListen } from './listens'
 
 /** Signed URLs last 15 min; after a long pause a streamed song gets a fresh one. */
 const STALE_AFTER_MS = 10 * 60_000
@@ -78,6 +79,10 @@ export class Engine {
   private lastSave = 0
   /** The token of the last song whose play was counted (once per time it plays). */
   private countedToken = 0
+  /** The last update while a chapter or episode played, to count the time between updates. */
+  private lastTick: { token: number; time: number; at: number } | null = null
+  /** Seconds it has been playing without a jump. */
+  private stretch = 0
   /** Songs in a row that failed to play. */
   private failures = 0
   private listeners = new Set<() => void>()
@@ -109,6 +114,7 @@ export class Engine {
   configure(cloud: Cloud | null): void {
     this.cloud = cloud
     setPlaysCloud(cloud)
+    setListensCloud(cloud)
   }
 
   /** The list "next" and "previous" walk through (what the screen shows). */
@@ -316,10 +322,40 @@ export class Engine {
     void this.fillAround()
   }
 
+  /**
+   * Time heard of audiobooks and podcasts. The player's position says how much, so it's right
+   * even when Android wakes us rarely with the screen off; the clock leaves out jumps.
+   */
+  private countListen(s: AudioPlaylistStatus): void {
+    const cur = this.state.current
+    const prev = this.lastTick
+    const at = this.now()
+    const same = prev?.token === this.currentToken
+    this.lastTick = cur?.book && s.playing ? { token: this.currentToken, time: s.currentTime, at } : null
+    if (!same) this.stretch = 0
+    if (cur?.book && prev && same) {
+      const moved = s.currentTime - prev.time
+      const passed = (at - prev.at) / 1000
+      const jumped = moved < 0 || moved > passed + 2
+      const seconds = Math.max(0, Math.min(moved, passed))
+      this.stretch = jumped ? 0 : this.stretch + seconds
+      if (seconds > 0)
+        trackListen(cur, this.chapters, {
+          seconds,
+          time: s.currentTime,
+          duration: s.duration || this.state.duration,
+          at,
+          stretch: this.stretch
+        })
+    }
+    if (prev && (!same || !this.lastTick)) void stopListen().catch(() => {})
+  }
+
   private onStatus(s: AudioPlaylistStatus & { error?: { message?: string } }): void {
     // Android skips trackChanged when the new index equals the last one it reported, which
     // happens once we trim songs off the front, so catch the change here too.
     this.onTrackChanged()
+    this.countListen(s)
     const sleep = this.state.sleep
     if (sleep && 'at' in sleep && s.playing && this.now() >= sleep.at) {
       this.pl?.pause()
@@ -528,6 +564,7 @@ export class Engine {
     this.currentToken = 0
     this.pausedAt = null
     this.needsLoad = false
+    this.lastTick = null
     this.loadSeq++
     this.set({
       current: null,
